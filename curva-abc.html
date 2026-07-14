@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curva ABC — Premium Empreendimentos</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #f0a500;
+    --btn: #e8511e;
+    --a: #f05252;
+    --b: #f0a500;
+    --c: #3fb950;
+    --eq: #58a6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .logo-circle {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--btn); display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; color: #fff; flex-shrink: 0;
+  }
+  .header-title h1 { font-size: 20px; font-weight: 700; }
+  .header-title p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(240,81,82,0.12); color: var(--a);
+    border: 1px solid rgba(240,81,82,0.3);
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+
+  .container { max-width: 1400px; margin: 0 auto; padding: 28px 24px; }
+
+  /* KPI Cards */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .kpi-value { font-size: 26px; font-weight: 700; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+  .kpi.a { border-top: 3px solid var(--a); }
+  .kpi.b { border-top: 3px solid var(--b); }
+  .kpi.c { border-top: 3px solid var(--c); }
+  .kpi.total { border-top: 3px solid var(--btn); }
+  .kpi-value.a { color: var(--a); }
+  .kpi-value.b { color: var(--b); }
+  .kpi-value.c { color: var(--c); }
+  .kpi-value.total { color: var(--btn); }
+
+  /* Charts Grid */
+  .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .charts-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 16px;
+  }
+  .chart-wrap { position: relative; }
+
+  /* Table */
+  .table-controls {
+    display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+  }
+  .search-input {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 14px; border-radius: 8px;
+    font-size: 14px; flex: 1; min-width: 200px; outline: none;
+  }
+  .search-input:focus { border-color: var(--btn); }
+  .filter-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); cursor: pointer; font-size: 13px;
+    transition: all .2s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--btn); border-color: var(--btn); color: #fff; }
+  .filter-btn.a.active { background: var(--a); border-color: var(--a); }
+  .filter-btn.b.active { background: var(--b); border-color: var(--b); color: #000; }
+  .filter-btn.c.active { background: var(--c); border-color: var(--c); color: #000; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: rgba(255,255,255,0.04); }
+  th { padding: 10px 12px; text-align: left; color: var(--muted); font-weight: 600;
+       font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+       border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  td { padding: 9px 12px; border-bottom: 1px solid rgba(48,54,61,0.5); }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 700;
+  }
+  .badge-A { background: rgba(240,82,82,0.15); color: var(--a); }
+  .badge-B { background: rgba(240,165,0,0.15); color: var(--b); }
+  .badge-C { background: rgba(63,185,80,0.15); color: var(--c); }
+  .obra-tag {
+    display: inline-block; background: rgba(88,166,255,0.1); color: var(--eq);
+    border: 1px solid rgba(88,166,255,0.2); border-radius: 4px;
+    padding: 1px 5px; font-size: 10px; margin: 1px; white-space: nowrap;
+  }
+  .valor-cell { font-weight: 600; text-align: right; }
+  .pct-cell { color: var(--muted); text-align: right; }
+  .bar-mini {
+    height: 4px; border-radius: 2px; margin-top: 3px;
+  }
+  .rank-cell { color: var(--muted); text-align: center; }
+  .tfoot-row td { font-weight: 700; color: var(--accent); background: rgba(240,165,0,0.05); }
+  #table-count { font-size: 13px; color: var(--muted); }
+
+  .donut-legend { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .donut-legend-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 12px; border-radius: 8px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .donut-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .donut-legend-info { flex: 1; }
+  .donut-legend-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .donut-legend-row { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .donut-legend-row span { color: var(--text); font-weight: 600; }
+
+  footer {
+    text-align: center; padding: 24px; color: var(--muted); font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== BOTÃO LEGENDA ===== */
+  .btn-legenda {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #1a4a2e; color: #3fb950;
+    border: 1.5px solid #3fb950; border-radius: 20px;
+    padding: 7px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .2s; white-space: nowrap;
+    margin-left: 12px;
+  }
+  .btn-legenda:hover { background: #3fb950; color: #0d1117; }
+  .btn-legenda svg { flex-shrink: 0; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,.75); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #161b22; border: 1px solid #30363d; border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto;
+    padding: 32px; position: relative;
+    box-shadow: 0 24px 64px rgba(0,0,0,.6);
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,.06); border: none; color: #8b949e;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .modal-close:hover { background: rgba(240,82,82,.2); color: #f05252; }
+  .modal-title {
+    font-size: 22px; font-weight: 800; color: #e6edf3; margin-bottom: 6px;
+  }
+  .modal-subtitle {
+    font-size: 14px; color: #8b949e; margin-bottom: 28px;
+    padding-bottom: 20px; border-bottom: 1px solid #30363d;
+  }
+  .modal-section { margin-bottom: 28px; }
+  .modal-section h3 {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .6px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .modal-section p {
+    font-size: 14px; color: #c9d1d9; line-height: 1.75; margin-bottom: 10px;
+  }
+  .modal-section p strong { color: #e6edf3; }
+  .modal-cards {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 14px;
+  }
+  .modal-card {
+    border-radius: 10px; padding: 14px 16px;
+    border: 1px solid rgba(255,255,255,.07);
+  }
+  .modal-card .mc-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; margin-bottom: 6px;
+  }
+  .modal-card .mc-pct {
+    font-size: 26px; font-weight: 800; margin-bottom: 4px;
+  }
+  .modal-card .mc-desc {
+    font-size: 12px; color: #8b949e; line-height: 1.5;
+  }
+  .modal-card.ca { background: rgba(240,82,82,.08); border-color: rgba(240,82,82,.25); }
+  .modal-card.cb { background: rgba(240,165,0,.08); border-color: rgba(240,165,0,.25); }
+  .modal-card.cc { background: rgba(63,185,80,.08); border-color: rgba(63,185,80,.25); }
+  .modal-card.ca .mc-label,.modal-card.ca .mc-pct { color: #f05252; }
+  .modal-card.cb .mc-label,.modal-card.cb .mc-pct { color: #f0a500; }
+  .modal-card.cc .mc-label,.modal-card.cc .mc-pct { color: #3fb950; }
+  .modal-insight {
+    background: rgba(240,165,0,.07); border: 1px solid rgba(240,165,0,.2);
+    border-radius: 10px; padding: 14px 16px;
+    font-size: 13px; color: #c9d1d9; line-height: 1.7; margin-top: 14px;
+  }
+  .modal-insight strong { color: #f0a500; }
+  .pareto-bar {
+    height: 28px; border-radius: 6px; margin-bottom: 8px;
+    display: flex; align-items: center; overflow: hidden;
+  }
+  .pareto-seg {
+    height: 100%; display: flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 700;
+    color: #fff; transition: all .3s;
+  }
+  @media (max-width: 600px) {
+    .modal-box { padding: 20px 16px; }
+    .modal-cards { grid-template-columns: 1fr; }
+    .modal-title { font-size: 18px; }
+  }
+
+  /* ===== TABLET (≤ 1024px) ===== */
+  @media (max-width: 1024px) {
+    .charts-row-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== MOBILE (≤ 768px) ===== */
+  @media (max-width: 768px) {
+    header { padding: 14px 16px; gap: 12px; }
+    .logo-circle { width: 38px; height: 38px; font-size: 14px; }
+    .header-title h1 { font-size: 15px; }
+    .header-title p { font-size: 11px; }
+    .header-badge { display: none; }
+
+    .container { padding: 14px 12px; }
+
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .kpi { padding: 14px 12px; gap: 6px; }
+    .kpi-value { font-size: 20px; }
+    .kpi-sub { font-size: 11px; }
+
+    .charts-row { grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+    .charts-row-3 { grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+
+    .card { padding: 14px 12px; }
+    .card-title { font-size: 11px; margin-bottom: 12px; }
+
+    .table-controls { gap: 8px; }
+    .search-input { min-width: 100%; font-size: 16px; /* evita zoom no iOS */ }
+    .filter-btn { padding: 6px 10px; font-size: 12px; }
+    #table-count { width: 100%; }
+
+    /* Oculta colunas menos críticas na tabela */
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(4), td:nth-child(4),
+    th:nth-child(7), td:nth-child(7),
+    th:nth-child(8), td:nth-child(8) { display: none; }
+
+    td { padding: 8px 8px; font-size: 12px; }
+    th { padding: 8px 8px; }
+    .valor-cell { font-size: 12px; }
+    .badge { font-size: 10px; padding: 2px 6px; }
+  }
+
+  /* ===== MOBILE PEQUENO (≤ 480px) ===== */
+  @media (max-width: 480px) {
+    .kpis { grid-template-columns: 1fr; }
+    .kpi-value { font-size: 22px; }
+    .header-title h1 { font-size: 14px; }
+    .header-title p { display: none; }
+    .donut-legend-row { font-size: 11px; }
+  }
+</style>
+<script src="tema.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo-circle">P</div>
+  <div class="header-title">
+    <h1>Curva ABC — Obras Consolidada</h1>
+    <p>Premium Empreendimentos · Casa05 · Casa09 · Sydney · Zurique · Atualizado 11/06/2026</p>
+  </div>
+  <div class="header-badge">223 Insumos</div>
+  <button class="btn-legenda" onclick="document.getElementById('modalLegenda').classList.add('open')">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    O que é Curva ABC?
+  </button>
+  <a href="inicio.html" style="background:none;border:1px solid rgba(240,165,0,.4);color:#f0a500;padding:7px 14px;border-radius:6px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.2s" onmouseover="this.style.background='rgba(240,165,0,.1)'" onmouseout="this.style.background='none'">⌂ Central</a>
+  <a href="index.html" style="background:none;border:1px solid rgba(62,207,142,.4);color:#3ecf8e;padding:7px 14px;border-radius:6px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.2s" onmouseover="this.style.background='rgba(62,207,142,.1)'" onmouseout="this.style.background='none'">← PMO Dashboard</a>
+</header>
+
+<!-- MODAL CURVA ABC -->
+<div id="modalLegenda" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('modalLegenda').classList.remove('open')">✕</button>
+
+    <div class="modal-title">📊 Curva ABC & Princípio de Pareto</div>
+    <div class="modal-subtitle">Entenda como 20% dos insumos explicam 80% do custo da sua obra</div>
+
+    <!-- PARETO -->
+    <div class="modal-section">
+      <h3 style="color:#f0a500">⚡ O Princípio de Pareto — A Regra 80/20</h3>
+      <p>Em 1896, o economista italiano <strong>Vilfredo Pareto</strong> observou que <strong>80% das terras da Itália pertenciam a apenas 20% da população</strong>. Com o tempo, percebeu-se que essa proporção se repete em quase tudo na vida real.</p>
+      <p>Na construção civil não é diferente: <strong>uma pequena parcela dos insumos consome a grande maioria do orçamento</strong>. Identificar esses itens é o primeiro passo para um controle de obra eficiente.</p>
+      <div class="pareto-bar">
+        <div class="pareto-seg" style="width:80%;background:linear-gradient(90deg,#f05252,#f0a500)">80% do custo</div>
+        <div class="pareto-seg" style="width:20%;background:#30363d;color:#8b949e">20% dos itens</div>
+      </div>
+      <div class="pareto-bar" style="margin-bottom:0">
+        <div class="pareto-seg" style="width:20%;background:#3fb950">20% do custo</div>
+        <div class="pareto-seg" style="width:80%;background:#30363d;color:#8b949e">80% dos itens</div>
+      </div>
+    </div>
+
+    <!-- O QUE É CURVA ABC -->
+    <div class="modal-section">
+      <h3 style="color:#58a6ff">📐 O que é a Curva ABC?</h3>
+      <p>A <strong>Curva ABC</strong> é uma ferramenta de classificação de insumos baseada no Pareto. Os itens são ordenados do mais caro para o mais barato, e divididos em três grupos conforme sua <strong>participação acumulada no custo total</strong>.</p>
+      <p>O nome "curva" vem do formato do gráfico de Pareto acumulado — uma linha que começa íngreme (itens de alto valor) e vai se tornando cada vez mais suave à medida que os itens de menor custo são somados.</p>
+      <div class="modal-cards">
+        <div class="modal-card ca">
+          <div class="mc-label">Classe A</div>
+          <div class="mc-pct">~80%</div>
+          <div class="mc-desc">Poucos itens, enorme impacto. Exigem negociação agressiva, estoque mínimo e cotação constante.</div>
+        </div>
+        <div class="modal-card cb">
+          <div class="mc-label">Classe B</div>
+          <div class="mc-pct">~15%</div>
+          <div class="mc-desc">Itens intermediários. Merecem atenção periódica — uma boa cotação aqui gera economia significativa.</div>
+        </div>
+        <div class="modal-card cc">
+          <div class="mc-label">Classe C</div>
+          <div class="mc-pct">~5%</div>
+          <div class="mc-desc">Muitos itens, baixo impacto financeiro. Simplificar o controle aqui libera energia para o que importa.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DADOS DAS OBRAS -->
+    <div class="modal-section">
+      <h3 style="color:#3fb950">🏗️ Como ficou nas suas obras (Casa05 · Casa09 · Sydney · Zurique)</h3>
+      <div class="modal-cards">
+        <div class="modal-card ca">
+          <div class="mc-label">Classe A</div>
+          <div class="mc-pct">R$ 879k</div>
+          <div class="mc-desc"><strong style="color:#f05252">26 itens</strong> (11,7% do total) concentram <strong style="color:#f05252">79,7%</strong> de todo o custo.</div>
+        </div>
+        <div class="modal-card cb">
+          <div class="mc-label">Classe B</div>
+          <div class="mc-pct">R$ 168k</div>
+          <div class="mc-desc"><strong style="color:#f0a500">44 itens</strong> (19,7%) representam <strong style="color:#f0a500">15,2%</strong> do custo total.</div>
+        </div>
+        <div class="modal-card cc">
+          <div class="mc-label">Classe C</div>
+          <div class="mc-pct">R$ 56k</div>
+          <div class="mc-desc"><strong style="color:#3fb950">153 itens</strong> (68,6%) respondem por apenas <strong style="color:#3fb950">5,1%</strong> do custo.</div>
+        </div>
+      </div>
+      <div class="modal-insight">
+        💡 <strong>Na prática:</strong> se você focar 100% da atenção de compras nos <strong>26 itens da Classe A</strong> — como esquadrias, estrutura, cobertura e alvenaria —, vai estar controlando quase <strong>R$ 879.000</strong> de um total de R$ 1,1M. Isso é gestão inteligente de obra.
+      </div>
+    </div>
+
+    <!-- AÇÃO ESTRATÉGICA -->
+    <div class="modal-section" style="margin-bottom:0">
+      <h3 style="color:#9e6eff">🎯 O que fazer com essa informação?</h3>
+      <p><strong>Classe A → Máxima atenção:</strong> negocie com pelo menos 3 fornecedores, crie contratos de fornecimento, monitore semanalmente. Um desconto de 5% aqui vale R$ 44.000.</p>
+      <p><strong>Classe B → Atenção periódica:</strong> revise cotações a cada obra. Uma otimização de 10% representa R$ 16.700 de economia.</p>
+      <p><strong>Classe C → Simplifique:</strong> padronize pedidos, compre em kit, delegue ao mestre de obras. Não gaste energia gerindo 153 itens que somam menos de R$ 56.000.</p>
+      <div class="modal-insight" style="background:rgba(158,110,255,.07);border-color:rgba(158,110,255,.25)">
+        🏆 <strong style="color:#9e6eff">Regra de ouro da Curva ABC:</strong> "Não trate todos os itens igualmente. Concentre seu tempo, energia e poder de negociação onde o dinheiro está."
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi total">
+      <div class="kpi-label">Total Geral</div>
+      <div class="kpi-value total">R$ 1,10M</div>
+      <div class="kpi-sub">223 itens · 4 obras</div>
+    </div>
+    <div class="kpi a">
+      <div class="kpi-label">Classe A</div>
+      <div class="kpi-value a">R$ 879k</div>
+      <div class="kpi-sub">26 itens · 79,7% do custo</div>
+    </div>
+    <div class="kpi b">
+      <div class="kpi-label">Classe B</div>
+      <div class="kpi-value b">R$ 168k</div>
+      <div class="kpi-sub">44 itens · 15,2% do custo</div>
+    </div>
+    <div class="kpi c">
+      <div class="kpi-label">Classe C</div>
+      <div class="kpi-value c">R$ 56k</div>
+      <div class="kpi-sub">153 itens · 5,1% do custo</div>
+    </div>
+    <div class="kpi" style="border-top:3px solid var(--eq)">
+      <div class="kpi-label">Maior Item (A)</div>
+      <div class="kpi-value" style="font-size:18px;color:var(--eq)">Esquadrias Alum.</div>
+      <div class="kpi-sub">R$ 97.388 · 8,8% do total</div>
+    </div>
+    <div class="kpi" style="border-top:3px solid #9e6eff">
+      <div class="kpi-label">Materiais vs Equip.</div>
+      <div class="kpi-value" style="font-size:18px;color:#9e6eff">94% / 6%</div>
+      <div class="kpi-sub">Material vs Equipamentos</div>
+    </div>
+  </div>
+
+  <!-- Distribuição por Classe -->
+  <div style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-title">Distribuição por Classe</div>
+      <div style="display:flex; gap:20px; margin-bottom:14px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:#8b949e; display:flex; align-items:center; gap:6px;">
+          <span style="display:inline-block; width:14px; height:14px; border-radius:3px; background:linear-gradient(135deg,#f05252,#f0a500,#3fb950); opacity:.9"></span>
+          Cor sólida = % do Custo Total
+        </span>
+        <span style="font-size:12px; color:#8b949e; display:flex; align-items:center; gap:6px;">
+          <span style="display:inline-block; width:14px; height:14px; border-radius:3px; background:linear-gradient(135deg,rgba(240,82,82,.3),rgba(240,165,0,.3),rgba(63,185,80,.3))"></span>
+          Cor clara = % dos Itens
+        </span>
+      </div>
+      <div class="chart-wrap" style="height:328px"><canvas id="donutChart"></canvas></div>
+      <div id="donut-legend" class="donut-legend"></div>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card">
+    <div class="card-title">Tabela Completa de Insumos</div>
+    <div class="table-controls">
+      <input class="search-input" id="search" type="text" placeholder="Buscar por descrição, tipo, obra...">
+      <button class="filter-btn active" data-f="all" onclick="setFilter('all',this)">Todos</button>
+      <button class="filter-btn a" data-f="A" onclick="setFilter('A',this)">Classe A</button>
+      <button class="filter-btn b" data-f="B" onclick="setFilter('B',this)">Classe B</button>
+      <button class="filter-btn c" data-f="C" onclick="setFilter('C',this)">Classe C</button>
+      <span id="table-count"></span>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th onclick="sortTable('rank')">#</th>
+          <th onclick="sortTable('classe')">Classe</th>
+          <th onclick="sortTable('desc')">Descrição</th>
+          <th onclick="sortTable('tipo')">Tipo</th>
+          <th onclick="sortTable('valor')">Valor (R$) ↕</th>
+          <th onclick="sortTable('pct')">%</th>
+          <th onclick="sortTable('pctAcum')">% Acum.</th>
+          <th>Obras</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+      <tfoot>
+        <tr class="tfoot-row">
+          <td colspan="4">TOTAL GERAL — 223 itens</td>
+          <td class="valor-cell">R$ 1.102.491,71</td>
+          <td class="pct-cell">100%</td>
+          <td class="pct-cell">100%</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>Premium Empreendimentos · Dashboard Curva ABC · Gerado por IA Premium · 11/06/2026</footer>
+
+<script>
+const ITEMS = [
+  {rank:1,cod:'*12',desc:'Esquadrias de Alumínio',tipo:'Esquadrias',grupo:'Material',valor:97388.26,pct:8.83,pctAcum:8.83,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:2,cod:'24',desc:'Concreto FCK 25 - M³',tipo:'Bruto',grupo:'Material',valor:92972.50,pct:8.43,pctAcum:17.27,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:3,cod:'21',desc:'Cimento CPII - UN',tipo:'Bruto',grupo:'Material',valor:76015.40,pct:6.89,pctAcum:24.16,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:4,cod:'*1',desc:'Areia - M³',tipo:'Bruto',grupo:'Material',valor:75430.68,pct:6.84,pctAcum:31.00,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:5,cod:'*18',desc:'Tijolos - UN',tipo:'Bruto',grupo:'Material',valor:65738.10,pct:5.96,pctAcum:36.97,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:6,cod:'*2',desc:'Aço - BARRA',tipo:'Bruto',grupo:'Material',valor:60258.55,pct:5.47,pctAcum:42.43,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:7,cod:'*16',desc:'Telhas e Cobertura',tipo:'Telhado',grupo:'Material',valor:46033.06,pct:4.18,pctAcum:46.61,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:8,cod:'*21',desc:'Tábuas de Madeira - TÁBUA',tipo:'Madeira',grupo:'Material',valor:39170.52,pct:3.55,pctAcum:50.16,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:9,cod:'*14',desc:'Porcelanato PISO 84x84 - Caixa',tipo:'Revestimento',grupo:'Material',valor:33563.29,pct:3.04,pctAcum:53.20,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:10,cod:'30',desc:'Laje Pre-moldada - M²',tipo:'Bruto',grupo:'Material',valor:32587.89,pct:2.96,pctAcum:56.16,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:11,cod:'*6',desc:'Gesso (forro, rodaforro, negativo)',tipo:'Gesso',grupo:'Material',valor:31134.99,pct:2.82,pctAcum:58.98,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:12,cod:'*4',desc:'Brita / Rachão - M³',tipo:'Bruto',grupo:'Material',valor:30371.02,pct:2.75,pctAcum:61.74,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:13,cod:'*13',desc:'Portas Completas (madeira)',tipo:'Esquadrias',grupo:'Material',valor:26085.70,pct:2.37,pctAcum:64.10,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:14,cod:'355',desc:'Escavadeira Compactadora de Solo',tipo:'Máquina',grupo:'Equipamento',valor:23522.11,pct:2.13,pctAcum:66.24,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:15,cod:'18',desc:'Algerosa de Alumínio - M',tipo:'Bruto',grupo:'Material',valor:15865.00,pct:1.44,pctAcum:67.68,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:16,cod:'356',desc:'Escavadeira 8.5T - HoraMáq.',tipo:'Máquina',grupo:'Equipamento',valor:15340.76,pct:1.39,pctAcum:69.07,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:17,cod:'447',desc:'Passeio Público Meio de Quadra',tipo:'Bruto',grupo:'Material',valor:14557.00,pct:1.32,pctAcum:70.39,obras:'Casa05, Casa09, Zurique',classe:'A'},
+  {rank:18,cod:'354',desc:'Mini Carregadeira BobCat',tipo:'Máquina',grupo:'Equipamento',valor:14041.62,pct:1.27,pctAcum:71.66,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:19,cod:'214',desc:'BioFiltro + BioReator 1000L - UN',tipo:'Hidrossanitário',grupo:'Material',valor:13442.50,pct:1.22,pctAcum:72.88,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:20,cod:'*9',desc:'Fio Flexível 2,5mm - ROLO',tipo:'Elétrica',grupo:'Material',valor:12493.52,pct:1.13,pctAcum:74.02,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:21,cod:'*20',desc:'Revestimento Cerâmica Parede - Caixa',tipo:'Revestimento',grupo:'Material',valor:11531.87,pct:1.05,pctAcum:75.06,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:22,cod:'*3',desc:'Treliça e Malha de Aço',tipo:'Bruto',grupo:'Material',valor:11135.88,pct:1.01,pctAcum:76.07,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:23,cod:'*5',desc:'Tinta Emborrachada Sol/Chuva - LATA',tipo:'Pintura',grupo:'Material',valor:10779.64,pct:0.98,pctAcum:77.05,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:24,cod:'*15',desc:'Laminado de Piso - Caixa',tipo:'Revestimento',grupo:'Material',valor:10007.00,pct:0.91,pctAcum:77.96,obras:'Casa05, Zurique',classe:'A'},
+  {rank:25,cod:'357',desc:'Escavadeira 1.2T - HoraMáq.',tipo:'Máquina',grupo:'Equipamento',valor:9918.89,pct:0.90,pctAcum:78.86,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  {rank:26,cod:'362',desc:'Caminhão Truck Caçamba',tipo:'Máquina',grupo:'Equipamento',valor:9641.80,pct:0.87,pctAcum:79.73,obras:'Casa05, Casa09, Sydney, Zurique',classe:'A'},
+  // Class B
+  {rank:27,cod:'274',desc:'Tinta SuperLavável - LATA',tipo:'Pintura',grupo:'Material',valor:9596.85,pct:0.87,pctAcum:80.60,obras:'Casa09, Sydney, Zurique',classe:'B'},
+  {rank:28,cod:'665',desc:'Grama Instalada c/ Nivelamento de Solo',tipo:'Jardinagem',grupo:'Material',valor:9261.80,pct:0.84,pctAcum:81.44,obras:'Casa05, Zurique',classe:'B'},
+  {rank:29,cod:'292',desc:'Argamassa AC3 - Saco',tipo:'Revestimento',grupo:'Material',valor:8646.29,pct:0.78,pctAcum:82.23,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:30,cod:'*17',desc:'Poste Fibra - UN',tipo:'Elétrica',grupo:'Material',valor:8615.53,pct:0.78,pctAcum:83.01,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:31,cod:'254',desc:'Tubo Esgoto 6M 100mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:8340.72,pct:0.76,pctAcum:83.76,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:32,cod:'434',desc:'Caminhão Frete (Pato) - Meio Dia',tipo:'Máquina',grupo:'Equipamento',valor:8150.72,pct:0.74,pctAcum:84.50,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:33,cod:'63',desc:'VedaReboco 18L QUEVEKS - BALDE',tipo:'Bruto',grupo:'Material',valor:6562.19,pct:0.60,pctAcum:85.10,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:34,cod:'266',desc:'Massa Corrida PVA 15KG - Saco',tipo:'Pintura',grupo:'Material',valor:5848.00,pct:0.53,pctAcum:85.63,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:35,cod:'*19',desc:'Tijolinhos de Fachada - Caixa',tipo:'Revestimento',grupo:'Material',valor:5772.33,pct:0.52,pctAcum:86.15,obras:'Sydney, Zurique',classe:'B'},
+  {rank:36,cod:'682',desc:'Calha de Alumínio Simples - M',tipo:'Metais',grupo:'Material',valor:5710.00,pct:0.52,pctAcum:86.67,obras:'Casa09, Sydney',classe:'B'},
+  {rank:37,cod:'*7',desc:'Cabo SINTENAX 10MM - ROLO',tipo:'Elétrica',grupo:'Material',valor:5452.18,pct:0.49,pctAcum:87.16,obras:'Casa09, Sydney, Zurique',classe:'B'},
+  {rank:38,cod:'*10',desc:'Fio Flexível 4,0mm - ROLO',tipo:'Elétrica',grupo:'Material',valor:5400.02,pct:0.49,pctAcum:87.65,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:39,cod:'23',desc:'Concreto - Caminhão Bomba - UN',tipo:'Bruto',grupo:'Material',valor:5050.00,pct:0.46,pctAcum:88.11,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:40,cod:'*8',desc:'Fio Flexível 1,5mm - ROLO',tipo:'Elétrica',grupo:'Material',valor:4091.04,pct:0.37,pctAcum:88.48,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:41,cod:'*11',desc:'Fio Flexível 6,0mm - ROLO',tipo:'Elétrica',grupo:'Material',valor:3578.42,pct:0.32,pctAcum:88.81,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:42,cod:'267',desc:'Revestiliso Camada Fina Branco 15KG',tipo:'Pintura',grupo:'Material',valor:3573.45,pct:0.32,pctAcum:89.13,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:43,cod:'263',desc:'Vaso Sanitário c/ Caixa Acoplada - UN',tipo:'Hidrossanitário',grupo:'Material',valor:3444.77,pct:0.31,pctAcum:89.44,obras:'Sydney, Zurique',classe:'B'},
+  {rank:44,cod:'727',desc:'Caminhão Toco Caçamba - Carga',tipo:'Máquina',grupo:'Equipamento',valor:3342.50,pct:0.30,pctAcum:89.75,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:45,cod:'41',desc:'Prego 17x27 Cabeça Dupla - KG',tipo:'Bruto',grupo:'Material',valor:3244.73,pct:0.29,pctAcum:90.04,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:46,cod:'435',desc:'Caminhão Munck - HoraMáq.',tipo:'Máquina',grupo:'Equipamento',valor:3067.00,pct:0.28,pctAcum:90.32,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:47,cod:'259',desc:'Tubo Soldável 6M 25mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:3033.69,pct:0.28,pctAcum:90.60,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:48,cod:'299',desc:'Mármore - Granito Verde - M²',tipo:'Revestimento',grupo:'Material',valor:3015.00,pct:0.27,pctAcum:90.87,obras:'Zurique',classe:'B'},
+  {rank:49,cod:'270',desc:'Tinta Acrílica - Branco Fosco 18L',tipo:'Pintura',grupo:'Material',valor:2788.29,pct:0.25,pctAcum:91.12,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:50,cod:'273',desc:'Tinta Pinta Piso: Cor Cinza Médio',tipo:'Pintura',grupo:'Material',valor:2648.74,pct:0.24,pctAcum:91.36,obras:'Casa05, Sydney, Zurique',classe:'B'},
+  {rank:51,cod:'617',desc:'Vaso Sanitário Alto Padrão - UN',tipo:'Hidrossanitário',grupo:'Material',valor:2637.30,pct:0.24,pctAcum:91.60,obras:'Casa05, Casa09',classe:'B'},
+  {rank:52,cod:'352',desc:'Retalhos de Pinus p/ Estacas - M3',tipo:'Madeira',grupo:'Material',valor:2514.10,pct:0.23,pctAcum:91.83,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:53,cod:'31',desc:'Lona Plástica Preta 4x100 20KG',tipo:'Bruto',grupo:'Material',valor:2465.19,pct:0.22,pctAcum:92.05,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:54,cod:'294',desc:'Clipe p/Cerâmica Cunha Grande 1mm',tipo:'Revestimento',grupo:'Material',valor:2460.00,pct:0.22,pctAcum:92.28,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:55,cod:'666',desc:'Jardinagem Casa Única - UN',tipo:'Jardinagem',grupo:'Material',valor:2335.00,pct:0.21,pctAcum:92.49,obras:'Casa05',classe:'B'},
+  {rank:56,cod:'38',desc:'Maxpren Laje 18L Branco - Manta Liquida',tipo:'Bruto',grupo:'Material',valor:2089.18,pct:0.19,pctAcum:92.68,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:57,cod:'592',desc:'Rebotec - 10kg - Saco',tipo:'Cimento',grupo:'Material',valor:2077.97,pct:0.19,pctAcum:92.87,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:58,cod:'83',desc:'Arandela Slim 2 Focos Parede Preta',tipo:'Elétrica',grupo:'Material',valor:2060.73,pct:0.19,pctAcum:93.05,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:59,cod:'158',desc:'Tomada 2P+T 10A WEG COMPOSE BRANCO',tipo:'Elétrica',grupo:'Material',valor:1995.71,pct:0.18,pctAcum:93.23,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:60,cod:'185',desc:'Caixa D\'Agua 500L - UN',tipo:'Hidrossanitário',grupo:'Material',valor:1979.73,pct:0.18,pctAcum:93.41,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:61,cod:'423',desc:'Escavadeira 3.5T + Broca',tipo:'Máquina',grupo:'Equipamento',valor:1976.04,pct:0.18,pctAcum:93.59,obras:'Casa05, Sydney, Zurique',classe:'B'},
+  {rank:62,cod:'428',desc:'Madeirite Chapa 5mm 1,10x2,20m',tipo:'Madeira',grupo:'Material',valor:1876.00,pct:0.17,pctAcum:93.76,obras:'Casa05, Casa09, Zurique',classe:'B'},
+  {rank:63,cod:'291',desc:'Argamassa AC1 - Saco',tipo:'Revestimento',grupo:'Material',valor:1843.09,pct:0.17,pctAcum:93.93,obras:'Casa05, Sydney, Zurique',classe:'B'},
+  {rank:64,cod:'143',desc:'Mangueira Corrugada 3/4" Reforçada 50m',tipo:'Elétrica',grupo:'Material',valor:1780.69,pct:0.16,pctAcum:94.09,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:65,cod:'353',desc:'Escoras de Madeira - 5m - UN',tipo:'Madeira',grupo:'Material',valor:1712.00,pct:0.16,pctAcum:94.25,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:66,cod:'42',desc:'Prego 17x27 Cabeça Simples - KG',tipo:'Bruto',grupo:'Material',valor:1686.70,pct:0.15,pctAcum:94.40,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:67,cod:'22',desc:'Colamax PLUS 18L - Adesivo Chapisco',tipo:'Bruto',grupo:'Material',valor:1601.07,pct:0.15,pctAcum:94.55,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:68,cod:'520',desc:'Madeirite Chapa 10mm 1,10x2,20m',tipo:'Madeira',grupo:'Material',valor:1500.00,pct:0.14,pctAcum:94.68,obras:'Sydney, Zurique',classe:'B'},
+  {rank:69,cod:'238',desc:'Registro Gaveta 3/4" DOCOL - UN',tipo:'Hidrossanitário',grupo:'Material',valor:1470.62,pct:0.13,pctAcum:94.81,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  {rank:70,cod:'268',desc:'Selador Acrílico 18L - BALDE',tipo:'Pintura',grupo:'Material',valor:1369.30,pct:0.12,pctAcum:94.94,obras:'Casa05, Casa09, Sydney, Zurique',classe:'B'},
+  // Class C (sample — all 153)
+  {rank:71,cod:'60',desc:'Veda Concreto 1L QUEVEKS - UN',tipo:'Bruto',grupo:'Material',valor:1332.04,pct:0.12,pctAcum:95.06,obras:'Casa09, Sydney',classe:'C'},
+  {rank:72,cod:'667',desc:'Jardinagem Casas Geminadas - UN',tipo:'Jardinagem',grupo:'Material',valor:1330.80,pct:0.12,pctAcum:95.18,obras:'Zurique',classe:'C'},
+  {rank:73,cod:'477',desc:'Quimikal Plus 18L - BALDE',tipo:'Bruto',grupo:'Material',valor:1324.64,pct:0.12,pctAcum:95.30,obras:'Casa05, Sydney, Zurique',classe:'C'},
+  {rank:74,cod:'6',desc:'Arame Recozido N18 - KG',tipo:'Bruto',grupo:'Material',valor:1230.70,pct:0.11,pctAcum:95.41,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:75,cod:'141',desc:'Mangueira Corrugada 1" Reforçada 50m',tipo:'Elétrica',grupo:'Material',valor:1154.87,pct:0.10,pctAcum:95.52,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:76,cod:'498',desc:'Argamassa ACIII - Branco - Saco',tipo:'Argamassa',grupo:'Material',valor:1151.73,pct:0.10,pctAcum:95.62,obras:'Casa05, Casa09',classe:'C'},
+  {rank:77,cod:'257',desc:'Tubo Esgoto 6M 50mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:1075.87,pct:0.10,pctAcum:95.72,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:78,cod:'216',desc:'Luva Esgoto 100mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:1036.29,pct:0.09,pctAcum:95.81,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:79,cod:'476',desc:'Veda Concreto 18L Queveks - BALDE',tipo:'Bruto',grupo:'Material',valor:1010.00,pct:0.09,pctAcum:95.90,obras:'Casa05, Zurique',classe:'C'},
+  {rank:80,cod:'663',desc:'Insumos Externos Quadro de Medição',tipo:'Elétrica',grupo:'Material',valor:977.80,pct:0.09,pctAcum:95.99,obras:'Sydney',classe:'C'},
+  {rank:81,cod:'155',desc:'Quadro de Distribuição 12Disjuntor',tipo:'Elétrica',grupo:'Material',valor:965.40,pct:0.09,pctAcum:96.08,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:82,cod:'174',desc:'Acabamento p/Registro Cromado BLUKIT',tipo:'Hidrossanitário',grupo:'Material',valor:932.71,pct:0.08,pctAcum:96.17,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:83,cod:'34',desc:'Mangueira Dreno 4" com Bedin',tipo:'Bruto',grupo:'Material',valor:908.94,pct:0.08,pctAcum:96.25,obras:'Casa05, Casa09',classe:'C'},
+  {rank:84,cod:'146',desc:'Placa 4x2" P/1 WEG COMPOSE BRANCO',tipo:'Elétrica',grupo:'Material',valor:891.27,pct:0.08,pctAcum:96.33,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:85,cod:'311',desc:'Produtos de Limpeza - UN',tipo:'Limpeza',grupo:'Material',valor:862.85,pct:0.08,pctAcum:96.41,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:86,cod:'374',desc:'Tijolo Refratário - UN',tipo:'Revestimento',grupo:'Material',valor:860.00,pct:0.08,pctAcum:96.48,obras:'Casa09',classe:'C'},
+  {rank:87,cod:'603',desc:'Escoras de Madeira - 4m - UN',tipo:'Bruto',grupo:'Material',valor:825.00,pct:0.07,pctAcum:96.56,obras:'Casa09, Sydney',classe:'C'},
+  {rank:88,cod:'658',desc:'Tampa De Ferro Fundido Com Aro Celesc',tipo:'Elétrica',grupo:'Material',valor:788.53,pct:0.07,pctAcum:96.63,obras:'Sydney',classe:'C'},
+  {rank:89,cod:'151',desc:'Plafon 18w Sobrepor Branco Frio',tipo:'Elétrica',grupo:'Material',valor:783.92,pct:0.07,pctAcum:96.70,obras:'Sydney, Zurique',classe:'C'},
+  {rank:90,cod:'35',desc:'Manta Bedin 1,15 x 100m - ROLO',tipo:'Bruto',grupo:'Material',valor:745.07,pct:0.07,pctAcum:96.77,obras:'Casa05, Casa09, Sydney',classe:'C'},
+  {rank:91,cod:'661',desc:'Válvula Duchão para Caixa D\'agua',tipo:'Hidrossanitário',grupo:'Material',valor:740.91,pct:0.07,pctAcum:96.84,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:92,cod:'10',desc:'Asfalton 18L - UN',tipo:'Bruto',grupo:'Material',valor:730.14,pct:0.07,pctAcum:96.90,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:93,cod:'26',desc:'Escoras de Madeira - 3m - UN',tipo:'Bruto',grupo:'Material',valor:717.00,pct:0.07,pctAcum:96.97,obras:'Sydney, Zurique',classe:'C'},
+  {rank:94,cod:'514',desc:'Grade Porta Espetos - Churasqueira',tipo:'Ferragens',grupo:'Material',valor:700.00,pct:0.06,pctAcum:97.03,obras:'Casa05, Casa09',classe:'C'},
+  {rank:95,cod:'396',desc:'Placa de Obra - chapa galvanizada',tipo:'Placa da Obra',grupo:'Material',valor:700.00,pct:0.06,pctAcum:97.10,obras:'Casa05, Sydney, Zurique',classe:'C'},
+  {rank:96,cod:'232',desc:'Ralo Oculto Plástico 15x15 CINZA',tipo:'Hidrossanitário',grupo:'Material',valor:688.13,pct:0.06,pctAcum:97.16,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:97,cod:'113',desc:'Disjuntor DR 63A Monofásico',tipo:'Elétrica',grupo:'Material',valor:675.00,pct:0.06,pctAcum:97.22,obras:'Sydney, Zurique',classe:'C'},
+  {rank:98,cod:'239',desc:'Registro Pressão 3/4" DOCOL',tipo:'Hidrossanitário',grupo:'Material',valor:669.79,pct:0.06,pctAcum:97.28,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:99,cod:'255',desc:'Tubo Esgoto 6M 150mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:654.32,pct:0.06,pctAcum:97.34,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:100,cod:'584',desc:'Tela Soldada Multiuso 0,50x25m',tipo:'Metais',grupo:'Material',valor:650.49,pct:0.06,pctAcum:97.40,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:101,cod:'134',desc:'Haste Cobre Terra 2,4m 5/8"',tipo:'Elétrica',grupo:'Material',valor:634.60,pct:0.06,pctAcum:97.46,obras:'Casa05, Sydney, Zurique',classe:'C'},
+  {rank:102,cod:'307',desc:'Rejunte Cinza Claro 1KG - Saco',tipo:'Revestimento',grupo:'Material',valor:620.04,pct:0.06,pctAcum:97.51,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:103,cod:'567',desc:'Parafuso AutoBrocante - Caixa',tipo:'Telhado',grupo:'Material',valor:604.32,pct:0.05,pctAcum:97.57,obras:'Casa05, Sydney',classe:'C'},
+  {rank:104,cod:'204',desc:'Joelho Esgoto 90° 100mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:600.24,pct:0.05,pctAcum:97.62,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:105,cod:'300',desc:'Nicho Banheiro Branco 60x30cm',tipo:'Revestimento',grupo:'Material',valor:593.32,pct:0.05,pctAcum:97.68,obras:'Sydney, Zurique',classe:'C'},
+  {rank:106,cod:'200',desc:'Joelho Esgoto 45° 100mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:571.44,pct:0.05,pctAcum:97.73,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:107,cod:'29',desc:'KalFácil 18L - BALDE',tipo:'Bruto',grupo:'Material',valor:568.74,pct:0.05,pctAcum:97.78,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:108,cod:'671',desc:'AR - Tubo Cobre 3/8 - KG',tipo:'Gás',grupo:'Material',valor:550.22,pct:0.05,pctAcum:97.83,obras:'Sydney',classe:'C'},
+  {rank:109,cod:'166',desc:'PEX - Mangueira 16mm PEX - M',tipo:'Gás',grupo:'Material',valor:537.71,pct:0.05,pctAcum:97.88,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:110,cod:'261',desc:'Válvula de Retenção 3/4" DOCOL',tipo:'Hidrossanitário',grupo:'Material',valor:530.88,pct:0.05,pctAcum:97.93,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:111,cod:'398',desc:'Perfil Led Embutir PMMA IP - M',tipo:'Elétrica',grupo:'Material',valor:520.00,pct:0.05,pctAcum:97.97,obras:'Casa05',classe:'C'},
+  {rank:112,cod:'62',desc:'VedaFácil Plus 18KG - Impermeabilizante',tipo:'Bruto',grupo:'Material',valor:515.79,pct:0.05,pctAcum:98.02,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:113,cod:'100',desc:'Caixinha Amarela 4x2" - UN',tipo:'Elétrica',grupo:'Material',valor:511.93,pct:0.05,pctAcum:98.07,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:114,cod:'256',desc:'Tubo Esgoto 6M 40mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:481.18,pct:0.04,pctAcum:98.11,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:115,cod:'144',desc:'Mangueira Corrugada 3/4" Não-Reforçada',tipo:'Elétrica',grupo:'Material',valor:470.25,pct:0.04,pctAcum:98.15,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:116,cod:'180',desc:'Assento Sanitário Almofadado - UN',tipo:'Hidrossanitário',grupo:'Material',valor:458.22,pct:0.04,pctAcum:98.19,obras:'Sydney, Zurique',classe:'C'},
+  {rank:117,cod:'159',desc:'AR - Tubo Cobre 1/2 - KG',tipo:'Gás',grupo:'Material',valor:455.86,pct:0.04,pctAcum:98.23,obras:'Casa09',classe:'C'},
+  {rank:118,cod:'186',desc:'Caixa de Gordura 42L TAF - UN',tipo:'Hidrossanitário',grupo:'Material',valor:453.29,pct:0.04,pctAcum:98.28,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:119,cod:'191',desc:'CAP Esgoto 100mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:450.05,pct:0.04,pctAcum:98.32,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:120,cod:'164',desc:'PEX - Cotovelo 16mm x 1/2"',tipo:'Gás',grupo:'Material',valor:431.26,pct:0.04,pctAcum:98.36,obras:'Casa05, Sydney',classe:'C'},
+  {rank:121,cod:'160',desc:'AR - Tubo Cobre 1/4 - KG',tipo:'Gás',grupo:'Material',valor:429.60,pct:0.04,pctAcum:98.39,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:122,cod:'306',desc:'Rejunte Branco 1KG - Saco',tipo:'Revestimento',grupo:'Material',valor:427.35,pct:0.04,pctAcum:98.43,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:123,cod:'211',desc:'Junção Y Esgoto 100x100mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:414.14,pct:0.04,pctAcum:98.47,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:124,cod:'45',desc:'Selante PU Branco 400G - UN',tipo:'Bruto',grupo:'Material',valor:410.66,pct:0.04,pctAcum:98.51,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:125,cod:'685',desc:'Exaustor Churrasqueira c/ Lampada',tipo:'Elétrica',grupo:'Material',valor:406.22,pct:0.04,pctAcum:98.55,obras:'Casa05, Casa09',classe:'C'},
+  {rank:126,cod:'607',desc:'Compactador de Solo - Sapo - Meio Dia',tipo:'Máquina',grupo:'Equipamento',valor:400.00,pct:0.04,pctAcum:98.58,obras:'Casa05, Sydney',classe:'C'},
+  {rank:127,cod:'145',desc:'Placa 4x2" Cega WEG COMPOSE BRANCO',tipo:'Elétrica',grupo:'Material',valor:396.66,pct:0.04,pctAcum:98.62,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:128,cod:'258',desc:'Tubo Esgoto 6M 75mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:387.39,pct:0.04,pctAcum:98.65,obras:'Casa09',classe:'C'},
+  {rank:129,cod:'108',desc:'Disjuntor 16A - UN',tipo:'Elétrica',grupo:'Material',valor:380.55,pct:0.03,pctAcum:98.69,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:130,cod:'150',desc:'Plafon 18W Embutir Branco Frio',tipo:'Elétrica',grupo:'Material',valor:369.61,pct:0.03,pctAcum:98.72,obras:'Casa09',classe:'C'},
+  {rank:131,cod:'188',desc:'Caixa Padrão Casan - UN',tipo:'Hidrossanitário',grupo:'Material',valor:350.63,pct:0.03,pctAcum:98.75,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:132,cod:'178',desc:'Adesivo p/Tubo Soldavel 850G',tipo:'Hidrossanitário',grupo:'Material',valor:342.53,pct:0.03,pctAcum:98.78,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:133,cod:'65',desc:'Tapa Furo Resicolor 1,3KG - BALDE',tipo:'Bruto',grupo:'Material',valor:342.49,pct:0.03,pctAcum:98.81,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:134,cod:'781',desc:'Tubo Galv 2 - 6m - UN',tipo:'Ferragens',grupo:'Material',valor:340.87,pct:0.03,pctAcum:98.85,obras:'Sydney',classe:'C'},
+  {rank:135,cod:'265',desc:'Fita Crepe 48MM x 50M - UN',tipo:'Pintura',grupo:'Material',valor:339.62,pct:0.03,pctAcum:98.88,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:136,cod:'49',desc:'Serviços de Máquina - UN',tipo:'Bruto',grupo:'Material',valor:319.99,pct:0.03,pctAcum:98.91,obras:'Sydney',classe:'C'},
+  {rank:137,cod:'241',desc:'TE Esgoto 100x100mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:305.78,pct:0.03,pctAcum:98.93,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:138,cod:'97',desc:'Caixa de Passagem Embutir 18W',tipo:'Elétrica',grupo:'Material',valor:300.90,pct:0.03,pctAcum:98.96,obras:'Casa05',classe:'C'},
+  {rank:139,cod:'53',desc:'TelaViveiro - ROLO',tipo:'Bruto',grupo:'Material',valor:300.28,pct:0.03,pctAcum:98.99,obras:'Zurique',classe:'C'},
+  {rank:140,cod:'358',desc:'Caixa de Passagem Sobrepor Preta',tipo:'Elétrica',grupo:'Material',valor:291.17,pct:0.03,pctAcum:99.01,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:141,cod:'147',desc:'Placa 4x2" P/2 WEG COMPOSE BRANCO',tipo:'Elétrica',grupo:'Material',valor:285.82,pct:0.03,pctAcum:99.04,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:142,cod:'209',desc:'Joelho Soldavel 90° 25x1/2"',tipo:'Hidrossanitário',grupo:'Material',valor:284.88,pct:0.03,pctAcum:99.07,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:143,cod:'137',desc:'Interruptor Simples 10A WEG COMPOSE',tipo:'Elétrica',grupo:'Material',valor:280.02,pct:0.03,pctAcum:99.09,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:144,cod:'161',desc:'AR - Fita Tape Branca - UN',tipo:'Gás',grupo:'Material',valor:275.69,pct:0.03,pctAcum:99.12,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:145,cod:'491',desc:'Caixa de Concreto Inspeção com Tampa',tipo:'Outros',grupo:'Material',valor:260.00,pct:0.02,pctAcum:99.14,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:146,cod:'190',desc:'Caixa Sifonada 150x185x75mm',tipo:'Hidrossanitário',grupo:'Material',valor:255.03,pct:0.02,pctAcum:99.16,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:147,cod:'599',desc:'KIT Entrega de UND p/ Comprador',tipo:'Outros',grupo:'Material',valor:250.00,pct:0.02,pctAcum:99.19,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:148,cod:'651',desc:'Aluguel de Rompedor - Meio Dia',tipo:'Máquina',grupo:'Equipamento',valor:250.00,pct:0.02,pctAcum:99.21,obras:'Casa05, Zurique',classe:'C'},
+  {rank:149,cod:'363',desc:'PEX - Registro Bloqueio Gás 1/2 x 3/8"',tipo:'Gás',grupo:'Material',valor:244.78,pct:0.02,pctAcum:99.23,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:150,cod:'336',desc:'Corda Varal Aço Revestido 500m',tipo:'Elétrica',grupo:'Material',valor:243.34,pct:0.02,pctAcum:99.25,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:151,cod:'242',desc:'TE Esgoto 100x50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:228.54,pct:0.02,pctAcum:99.27,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:152,cod:'135',desc:'Interruptor Paralelo 10A WEG COMPOSE',tipo:'Elétrica',grupo:'Material',valor:224.61,pct:0.02,pctAcum:99.29,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:153,cod:'207',desc:'Joelho Soldavel 45° 25mm',tipo:'Hidrossanitário',grupo:'Material',valor:213.60,pct:0.02,pctAcum:99.31,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:154,cod:'148',desc:'Placa 4x2" P/3 WEG COMPOSE BRANCO',tipo:'Elétrica',grupo:'Material',valor:210.60,pct:0.02,pctAcum:99.33,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:155,cod:'111',desc:'Disjuntor 40A - UN',tipo:'Elétrica',grupo:'Material',valor:205.39,pct:0.02,pctAcum:99.35,obras:'Casa05, Sydney, Zurique',classe:'C'},
+  {rank:156,cod:'199',desc:'Flange Adaptador Soldavel 25x3/4"',tipo:'Hidrossanitário',grupo:'Material',valor:204.70,pct:0.02,pctAcum:99.37,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:157,cod:'208',desc:'Joelho Soldavel 90° 25mm',tipo:'Hidrossanitário',grupo:'Material',valor:202.17,pct:0.02,pctAcum:99.39,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:158,cod:'364',desc:'PEX - Terminal 1/2" - UN',tipo:'Gás',grupo:'Material',valor:198.17,pct:0.02,pctAcum:99.41,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:159,cod:'295',desc:'Espaçador Cruzeta Piso 2mm',tipo:'Revestimento',grupo:'Material',valor:195.59,pct:0.02,pctAcum:99.42,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:160,cod:'114',desc:'Disjuntor DR 63A 4P Bi/Tri',tipo:'Elétrica',grupo:'Material',valor:194.44,pct:0.02,pctAcum:99.44,obras:'Casa05, Casa09',classe:'C'},
+  {rank:161,cod:'40',desc:'Parafuso Telheiro Cabeça Sextavada',tipo:'Bruto',grupo:'Material',valor:193.71,pct:0.02,pctAcum:99.46,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:162,cod:'109',desc:'Disjuntor 25A - UN',tipo:'Elétrica',grupo:'Material',valor:193.14,pct:0.02,pctAcum:99.48,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:163,cod:'202',desc:'Joelho Esgoto 45° 50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:188.04,pct:0.02,pctAcum:99.49,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:164,cod:'296',desc:'Espaçador Cruzeta Piso 3mm',tipo:'Revestimento',grupo:'Material',valor:183.75,pct:0.02,pctAcum:99.51,obras:'Sydney, Zurique',classe:'C'},
+  {rank:165,cod:'157',desc:'Spot Redondo 7W Embutir Branco Neutro',tipo:'Elétrica',grupo:'Material',valor:180.90,pct:0.02,pctAcum:99.53,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:166,cod:'89',desc:'Cabo PP 4x1,50mm - M',tipo:'Elétrica',grupo:'Material',valor:180.63,pct:0.02,pctAcum:99.54,obras:'Casa09',classe:'C'},
+  {rank:167,cod:'382',desc:'Quadro de Distribuição 24Disjuntor',tipo:'Elétrica',grupo:'Material',valor:179.28,pct:0.02,pctAcum:99.56,obras:'Casa05, Casa09',classe:'C'},
+  {rank:168,cod:'85',desc:'Abraçadeira de Nylon - PACOTE',tipo:'Elétrica',grupo:'Material',valor:175.76,pct:0.02,pctAcum:99.57,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:169,cod:'192',desc:'CAP Esgoto 150mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:174.56,pct:0.02,pctAcum:99.59,obras:'Casa05, Casa09, Sydney',classe:'C'},
+  {rank:170,cod:'264',desc:'Corante Universal Preto - UN',tipo:'Pintura',grupo:'Material',valor:170.51,pct:0.02,pctAcum:99.61,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:171,cod:'220',desc:'Luva Soldavel 25mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:170.09,pct:0.02,pctAcum:99.62,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:172,cod:'133',desc:'Fita Isolante 20m - UN',tipo:'Elétrica',grupo:'Material',valor:164.01,pct:0.01,pctAcum:99.64,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:173,cod:'212',desc:'Junção Y Esgoto 100x50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:160.03,pct:0.01,pctAcum:99.65,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:174,cod:'237',desc:'Registro Esfera Soldavel 25mm',tipo:'Hidrossanitário',grupo:'Material',valor:157.09,pct:0.01,pctAcum:99.67,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:175,cod:'87',desc:'Barramento Bifásico (1m) - BARRA',tipo:'Elétrica',grupo:'Material',valor:156.75,pct:0.01,pctAcum:99.68,obras:'Casa05, Casa09',classe:'C'},
+  {rank:176,cod:'197',desc:'Engate Flexível BRANCO 40cm',tipo:'Hidrossanitário',grupo:'Material',valor:154.38,pct:0.01,pctAcum:99.69,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:177,cod:'99',desc:'Caixa de Passagem Dreno Ar',tipo:'Elétrica',grupo:'Material',valor:153.15,pct:0.01,pctAcum:99.71,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:178,cod:'165',desc:'PEX - Cotovelo 16mm - UN',tipo:'Gás',grupo:'Material',valor:152.39,pct:0.01,pctAcum:99.72,obras:'Casa05, Zurique',classe:'C'},
+  {rank:179,cod:'250',desc:'TE Soldavel 25x1/2" - UN',tipo:'Hidrossanitário',grupo:'Material',valor:150.60,pct:0.01,pctAcum:99.73,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:180,cod:'500',desc:'Vibrador - Meio Dia',tipo:'Máquina',grupo:'Equipamento',valor:150.00,pct:0.01,pctAcum:99.75,obras:'Sydney, Zurique',classe:'C'},
+  {rank:181,cod:'179',desc:'Anel de Vedação p/Vaso Sanitário',tipo:'Hidrossanitário',grupo:'Material',valor:136.02,pct:0.01,pctAcum:99.76,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:182,cod:'52',desc:'Tela Poliéster - ROLO',tipo:'Bruto',grupo:'Material',valor:134.74,pct:0.01,pctAcum:99.77,obras:'Casa09',classe:'C'},
+  {rank:183,cod:'218',desc:'Luva Esgoto 50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:128.84,pct:0.01,pctAcum:99.78,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:184,cod:'86',desc:'Barramento Monofásico (1m) - BARRA',tipo:'Elétrica',grupo:'Material',valor:126.63,pct:0.01,pctAcum:99.80,obras:'Sydney, Zurique',classe:'C'},
+  {rank:185,cod:'163',desc:'AR - Esponjoso 1/2 - BARRA',tipo:'Gás',grupo:'Material',valor:124.41,pct:0.01,pctAcum:99.81,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:186,cod:'105',desc:'Conector Cunha p/Aterramento 5/8',tipo:'Elétrica',grupo:'Material',valor:123.93,pct:0.01,pctAcum:99.82,obras:'Sydney',classe:'C'},
+  {rank:187,cod:'189',desc:'Caixa Sifonada 100x100x50mm',tipo:'Hidrossanitário',grupo:'Material',valor:123.92,pct:0.01,pctAcum:99.83,obras:'Casa05, Casa09, Sydney',classe:'C'},
+  {rank:188,cod:'517',desc:'Disco De Corte 110mm.',tipo:'Ferragens',grupo:'Material',valor:123.91,pct:0.01,pctAcum:99.84,obras:'Casa09, Zurique',classe:'C'},
+  {rank:189,cod:'162',desc:'AR - Esponjoso 1/4 - BARRA',tipo:'Gás',grupo:'Material',valor:116.66,pct:0.01,pctAcum:99.85,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:190,cod:'187',desc:'Prolongador da Caixa de Gordura 42L',tipo:'Hidrossanitário',grupo:'Material',valor:104.38,pct:0.01,pctAcum:99.86,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:191,cod:'201',desc:'Joelho Esgoto 45° 40mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:103.32,pct:0.01,pctAcum:99.87,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:192,cod:'167',desc:'PEX - Tê 16mm - UN',tipo:'Gás',grupo:'Material',valor:96.18,pct:0.01,pctAcum:99.88,obras:'Casa05, Casa09',classe:'C'},
+  {rank:193,cod:'196',desc:'Curva de Transposição Soldavel 25mm',tipo:'Hidrossanitário',grupo:'Material',valor:89.19,pct:0.01,pctAcum:99.89,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:194,cod:'205',desc:'Joelho Esgoto 90° 40mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:87.93,pct:0.01,pctAcum:99.90,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:195,cod:'221',desc:'Luva Soldavel 25x1/2" - UN',tipo:'Hidrossanitário',grupo:'Material',valor:82.85,pct:0.01,pctAcum:99.90,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:196,cod:'252',desc:'Torneira Boia p/Caixa D\'Agua',tipo:'Hidrossanitário',grupo:'Material',valor:81.14,pct:0.01,pctAcum:99.91,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:197,cod:'249',desc:'TE Soldavel 25x25mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:81.09,pct:0.01,pctAcum:99.92,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:198,cod:'175',desc:'Adaptador Soldavel Curto 25x3/4"',tipo:'Hidrossanitário',grupo:'Material',valor:74.88,pct:0.01,pctAcum:99.92,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:199,cod:'206',desc:'Joelho Esgoto 90° 50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:65.67,pct:0.01,pctAcum:99.93,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:200,cod:'222',desc:'Luva Soldavel 25x3/4" - UN',tipo:'Hidrossanitário',grupo:'Material',valor:64.96,pct:0.01,pctAcum:99.94,obras:'Sydney, Zurique',classe:'C'},
+  {rank:201,cod:'90',desc:'Cabo ALUMÍNIO Multiplexado 3x10mm',tipo:'Elétrica',grupo:'Material',valor:64.80,pct:0.01,pctAcum:99.94,obras:'Casa05',classe:'C'},
+  {rank:202,cod:'234',desc:'Redução Esgoto 75x50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:60.89,pct:0.01,pctAcum:99.95,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:203,cod:'253',desc:'Torneira Preta Jardim - UN',tipo:'Hidrossanitário',grupo:'Material',valor:53.88,pct:0.00,pctAcum:99.95,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:204,cod:'193',desc:'CAP Esgoto 40mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:53.25,pct:0.00,pctAcum:99.96,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:205,cod:'217',desc:'Luva Esgoto 40mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:47.99,pct:0.00,pctAcum:99.96,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:206,cod:'102',desc:'Campainha Cigarra WEG COMPOSE',tipo:'Elétrica',grupo:'Material',valor:45.58,pct:0.00,pctAcum:99.97,obras:'Casa05, Casa09',classe:'C'},
+  {rank:207,cod:'16',desc:'Broxa Sintética - UN',tipo:'Bruto',grupo:'Material',valor:43.96,pct:0.00,pctAcum:99.97,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:208,cod:'194',desc:'CAP Esgoto 50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:38.94,pct:0.00,pctAcum:99.97,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:209,cod:'233',desc:'Redução Esgoto 100x50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:35.45,pct:0.00,pctAcum:99.98,obras:'Casa05',classe:'C'},
+  {rank:210,cod:'332',desc:'Tubo Soldável 6M 20mm - BARRA',tipo:'Hidrossanitário',grupo:'Material',valor:34.38,pct:0.00,pctAcum:99.98,obras:'Casa05, Zurique',classe:'C'},
+  {rank:211,cod:'390',desc:'Junção Y Esgoto 50x50mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:31.87,pct:0.00,pctAcum:99.98,obras:'Casa05, Casa09',classe:'C'},
+  {rank:212,cod:'210',desc:'Joelho Soldavel 90° 25x3/4"',tipo:'Hidrossanitário',grupo:'Material',valor:29.99,pct:0.00,pctAcum:99.99,obras:'Sydney',classe:'C'},
+  {rank:213,cod:'481',desc:'Lixa 120 - M',tipo:'Pintura',grupo:'Material',valor:28.48,pct:0.00,pctAcum:99.99,obras:'Casa05, Sydney',classe:'C'},
+  {rank:214,cod:'198',desc:'Fita VedaRosca 12mm x 25m',tipo:'Hidrossanitário',grupo:'Material',valor:22.73,pct:0.00,pctAcum:99.99,obras:'Casa05, Casa09, Zurique',classe:'C'},
+  {rank:215,cod:'184',desc:'Bucha Redução Longa Esgoto 50x40mm',tipo:'Hidrossanitário',grupo:'Material',valor:21.78,pct:0.00,pctAcum:99.99,obras:'Zurique',classe:'C'},
+  {rank:216,cod:'84',desc:'Alça Pre-Formada - UN',tipo:'Elétrica',grupo:'Material',valor:20.02,pct:0.00,pctAcum:99.99,obras:'Casa05, Casa09, Sydney, Zurique',classe:'C'},
+  {rank:217,cod:'101',desc:'Caixinha Amarela 4x4" - UN',tipo:'Elétrica',grupo:'Material',valor:18.56,pct:0.00,pctAcum:100.00,obras:'Zurique',classe:'C'},
+  {rank:218,cod:'195',desc:'CAP Soldavel 25mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:18.12,pct:0.00,pctAcum:100.00,obras:'Casa09, Sydney, Zurique',classe:'C'},
+  {rank:219,cod:'230',desc:'PLUG Roscável Branco 1/2"',tipo:'Hidrossanitário',grupo:'Material',valor:11.68,pct:0.00,pctAcum:100.00,obras:'Zurique',classe:'C'},
+  {rank:220,cod:'574',desc:'Joelho Soldável 90° 20mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:6.80,pct:0.00,pctAcum:100.00,obras:'Casa09, Sydney',classe:'C'},
+  {rank:221,cod:'215',desc:'Lixa Ferro - UN',tipo:'Hidrossanitário',grupo:'Material',valor:4.98,pct:0.00,pctAcum:100.00,obras:'Zurique',classe:'C'},
+  {rank:222,cod:'183',desc:'Bucha Redução Longa Soldável 50x25mm',tipo:'Hidrossanitário',grupo:'Material',valor:4.70,pct:0.00,pctAcum:100.00,obras:'Casa05',classe:'C'},
+  {rank:223,cod:'333',desc:'CAP Soldavel 20mm - UN',tipo:'Hidrossanitário',grupo:'Material',valor:3.87,pct:0.00,pctAcum:100.00,obras:'Sydney',classe:'C'},
+];
+
+// ===================== CHARTS =====================
+
+// 2. Distribuição por Classe — barras agrupadas (custo + itens)
+const CLASSE_DATA = [
+  { label: 'Classe A', items: 26,  valor: 879027.55,  cor: '#f05252', bgSolido: 'rgba(240,82,82,0.88)',  bgClaro: 'rgba(240,82,82,0.28)'  },
+  { label: 'Classe B', items: 44,  valor: 167664.68,  cor: '#f0a500', bgSolido: 'rgba(240,165,0,0.88)', bgClaro: 'rgba(240,165,0,0.28)' },
+  { label: 'Classe C', items: 153, valor: 55799.48,   cor: '#3fb950', bgSolido: 'rgba(63,185,80,0.88)',  bgClaro: 'rgba(63,185,80,0.28)'  },
+];
+const TOTAL_ITEMS = 223;
+const TOTAL_VALOR  = 1102491.71;
+
+// 6 barras sequenciais: A Custo, A Itens, B Custo, B Itens, C Custo, C Itens
+const barLabels = [
+  ['Classe A', 'Custo'],
+  ['Classe A', 'Itens'],
+  ['Classe B', 'Custo'],
+  ['Classe B', 'Itens'],
+  ['Classe C', 'Custo'],
+  ['Classe C', 'Itens'],
+];
+const barData = [
+  parseFloat((CLASSE_DATA[0].valor / TOTAL_VALOR  * 100).toFixed(1)),
+  parseFloat((CLASSE_DATA[0].items / TOTAL_ITEMS  * 100).toFixed(1)),
+  parseFloat((CLASSE_DATA[1].valor / TOTAL_VALOR  * 100).toFixed(1)),
+  parseFloat((CLASSE_DATA[1].items / TOTAL_ITEMS  * 100).toFixed(1)),
+  parseFloat((CLASSE_DATA[2].valor / TOTAL_VALOR  * 100).toFixed(1)),
+  parseFloat((CLASSE_DATA[2].items / TOTAL_ITEMS  * 100).toFixed(1)),
+];
+const barBg = [
+  'rgba(240,82,82,0.88)',  'rgba(240,82,82,0.28)',
+  'rgba(240,165,0,0.88)',  'rgba(240,165,0,0.28)',
+  'rgba(63,185,80,0.88)',  'rgba(63,185,80,0.28)',
+];
+const barBorder = [
+  '#f05252','#f05252',
+  '#f0a500','#f0a500',
+  '#3fb950','#3fb950',
+];
+const barTooltips = [
+  `R$ ${CLASSE_DATA[0].valor.toLocaleString('pt-BR',{minimumFractionDigits:2})}`,
+  `${CLASSE_DATA[0].items} itens`,
+  `R$ ${CLASSE_DATA[1].valor.toLocaleString('pt-BR',{minimumFractionDigits:2})}`,
+  `${CLASSE_DATA[1].items} itens`,
+  `R$ ${CLASSE_DATA[2].valor.toLocaleString('pt-BR',{minimumFractionDigits:2})}`,
+  `${CLASSE_DATA[2].items} itens`,
+];
+
+const classeCtx = document.getElementById('donutChart').getContext('2d');
+new Chart(classeCtx, {
+  type: 'bar',
+  data: {
+    labels: barLabels,
+    datasets: [{
+      data: barData,
+      backgroundColor: barBg,
+      borderColor: barBorder,
+      borderWidth: 2,
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: ctx => barLabels[ctx[0].dataIndex].join(' — '),
+          label: ctx => `  ${barData[ctx.dataIndex]}% do total  ·  ${barTooltips[ctx.dataIndex]}`,
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: '#e6edf3', font: { size: 11, weight: '600' } },
+        grid: { display: false }
+      },
+      y: {
+        min: 0, max: 100,
+        ticks: { color: '#8b949e', callback: v => v + '%' },
+        grid: { color: 'rgba(48,54,61,0.5)' }
+      }
+    }
+  }
+});
+
+// Legenda com stats
+const legendEl = document.getElementById('donut-legend');
+CLASSE_DATA.forEach(d => {
+  const pctItens = (d.items / TOTAL_ITEMS * 100).toFixed(1);
+  const pctValor = (d.valor / TOTAL_VALOR * 100).toFixed(1);
+  legendEl.innerHTML += `
+    <div class="donut-legend-item">
+      <div class="donut-legend-dot" style="background:${d.cor}"></div>
+      <div class="donut-legend-info">
+        <div class="donut-legend-title" style="color:${d.cor}">${d.label}</div>
+        <div class="donut-legend-row"><span>${d.items} itens</span> &nbsp;·&nbsp; ${pctItens}% dos itens</div>
+        <div class="donut-legend-row"><span>R$ ${d.valor.toLocaleString('pt-BR', {minimumFractionDigits:2})}</span> &nbsp;·&nbsp; ${pctValor}% do valor</div>
+      </div>
+    </div>`;
+});
+
+
+// ===================== TABLE =====================
+let currentFilter = 'all';
+let currentSearch = '';
+let sortKey = 'rank';
+let sortDir = 1;
+
+function fmt(v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function renderTable() {
+  const q = currentSearch.toLowerCase();
+  let data = ITEMS.filter(i => {
+    if (currentFilter !== 'all' && i.classe !== currentFilter) return false;
+    if (q && !i.desc.toLowerCase().includes(q) && !i.tipo.toLowerCase().includes(q) && !i.obras.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  data.sort((a,b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if (typeof av === 'string') av = av.toLowerCase();
+    if (typeof bv === 'string') bv = bv.toLowerCase();
+    return (av < bv ? -1 : av > bv ? 1 : 0) * sortDir;
+  });
+  const body = document.getElementById('tableBody');
+  const colors = { A: '#f05252', B: '#f0a500', C: '#3fb950' };
+  body.innerHTML = data.map(i => {
+    const obras = i.obras.split(', ').map(o => `<span class="obra-tag">${o}</span>`).join('');
+    const barW = Math.max(2, (i.valor / 97388.26 * 100)).toFixed(1);
+    const barColor = colors[i.classe];
+    return `<tr>
+      <td class="rank-cell">${i.rank}</td>
+      <td><span class="badge badge-${i.classe}">${i.classe}</span></td>
+      <td><div style="font-size:13px">${i.desc}</div><div class="bar-mini" style="width:${barW}%;background:${barColor}20;border-left:2px solid ${barColor}"></div></td>
+      <td style="color:#8b949e;font-size:12px">${i.tipo}</td>
+      <td class="valor-cell">R$ ${fmt(i.valor)}</td>
+      <td class="pct-cell">${i.pct.toFixed(2)}%</td>
+      <td class="pct-cell">${i.pctAcum.toFixed(2)}%</td>
+      <td>${obras}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('table-count').textContent = `${data.length} itens`;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function sortTable(key) {
+  if (sortKey === key) sortDir *= -1;
+  else { sortKey = key; sortDir = 1; }
+  renderTable();
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  currentSearch = e.target.value;
+  renderTable();
+});
+
+renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="pt-BR" data-tema="escuro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatório de Obras — Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root,[data-tema="escuro"]{
+ --bg:#0b0d12;--card:#161a22;--text:#e8eaf0;--muted:#8b909a;--border:#1f2430;
+ --head:#1f2430;--headtx:#e8eaf0;--rowalt:rgba(255,255,255,.02);--accent:#f0a500;--btn:#e8511e;
+ --atrbg:rgba(224,92,92,.14);--atrtx:#e05c5c;--adibg:rgba(62,207,142,.14);--aditx:#3ecf8e;
+ --chuva:#e05c5c;--equipe:#f0c040;--totalbg:rgba(240,165,0,.10);
+ --cvbg:rgba(224,92,92,.14);--cvtx:#e05c5c;--eqbg:rgba(240,192,64,.14);--eqtx:#f0c040;
+ --notabg:rgba(240,165,0,.06);--shadow:0 4px 20px rgba(0,0,0,.4);
+ --font:'DM Sans',sans-serif;--fh:'Bebas Neue',sans-serif;--fm:'DM Mono',monospace;
+ --hls:1.5px;--hdr:linear-gradient(135deg,#111318,#161a22);
+}
+[data-tema="claro"]{
+ --bg:#f5f6f8;--card:#fff;--text:#222;--muted:#888;--border:#e6e8ec;
+ --head:#1f3864;--headtx:#fff;--rowalt:#fafafa;--accent:#f0a500;--btn:#e8511e;
+ --atrbg:#ffc7ce;--atrtx:#9c0006;--adibg:#c6efce;--aditx:#006100;
+ --chuva:#9c0006;--equipe:#b45309;--totalbg:#fff3cd;
+ --cvbg:#ffe3e3;--cvtx:#9c0006;--eqbg:#fff0db;--eqtx:#b45309;
+ --notabg:#fff8e6;--shadow:0 1px 3px rgba(0,0,0,.1);
+ --font:'Segoe UI',Arial,sans-serif;--fh:'Segoe UI',Arial,sans-serif;--fm:Consolas,monospace;
+ --hls:0;--hdr:#1f3864;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;transition:background .2s,color .2s}
+header{position:relative;background:var(--hdr);color:var(--headtx);padding:22px 32px;border-bottom:1px solid var(--border)}
+header h1{font-family:var(--fh);font-size:26px;letter-spacing:var(--hls)}
+header small{color:var(--muted)}
+.bar{height:4px;background:var(--accent)}
+.toggle{position:absolute;top:18px;right:24px;display:flex;gap:6px}
+.toggle button{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.toggle button:hover{color:var(--text);transform:scale(1.05)}
+.toggle button.ativo{border-color:var(--accent);color:var(--accent);background:rgba(240,165,0,.14)}
+main{max-width:1200px;margin:24px auto;padding:0 20px}
+.voltar{display:inline-block;margin-bottom:14px;color:var(--accent);font-size:12px;font-family:var(--fm)}
+h2{font-family:var(--fh);color:var(--accent);font-size:18px;letter-spacing:var(--hls);margin:32px 0 14px;border-bottom:2px solid var(--btn);padding-bottom:6px}
+.wrap{overflow-x:auto;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:920px}
+th{background:var(--head);color:var(--headtx);padding:11px 10px;font-size:12px;text-align:left;font-family:var(--fh);letter-spacing:.5px}
+td{padding:10px;border-bottom:1px solid var(--border);font-size:13px}
+td.num{text-align:center;font-family:var(--fm);font-variant-numeric:tabular-nums}
+tr:nth-child(even) td{background:var(--rowalt)}
+.pill{padding:3px 9px;border-radius:11px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.atr{background:var(--atrbg);color:var(--atrtx)} .pill.adi{background:var(--adibg);color:var(--aditx)}
+.dc.neg{color:var(--atrtx);font-weight:700} .dc.pos{color:var(--aditx);font-weight:700}
+.c-chuva{color:var(--chuva);font-weight:700} .c-eq{color:var(--equipe);font-weight:700}
+.c-total{background:var(--totalbg)} .mut{color:var(--muted);font-size:11px}
+.det{background:var(--card);padding:12px 16px;margin:10px 0;border-radius:8px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.det h3{font-family:var(--fh);color:var(--accent);font-size:15px;margin-bottom:6px;letter-spacing:.4px}
+.det p{margin:6px 0;font-size:12.5px}
+.chip{display:inline-block;border-radius:5px;padding:2px 7px;margin:3px 3px 0 0;font-size:12px;font-family:var(--fm)}
+.chip.cv{background:var(--cvbg);color:var(--cvtx)} .chip.eq{background:var(--eqbg);color:var(--eqtx)}
+.nota{background:var(--notabg);border-left:4px solid var(--accent);padding:13px 17px;margin-top:18px;border-radius:6px;font-size:12.5px;line-height:1.6}
+.nota .titulo{display:block;color:var(--accent);font-weight:700;margin-bottom:8px;font-size:13px}
+.nota ul{margin:0;padding-left:20px} .nota li{margin:6px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;font-family:var(--fm);margin:30px 0}
+</style><script src="tema.js"></script></head><body>
+<header>
+ <h1>RELATÓRIO DE OBRAS — CLIMA × EQUIPE × ATRASO</h1>
+ <small>Premium Empreendimentos · gerado em 10/07/2026 12:32 · 6 obras</small>
+</header><div class="bar"></div>
+<main>
+<a class="voltar" href="inicio.html">← Central de Dashboards</a>
+<h2>Resumo por obra</h2>
+<div class="wrap"><table><thead><tr>
+ <th>Obra</th><th>🌧️ Chuva</th><th>👷 Sem equipe</th><th>🗓️ Total perdidos</th>
+</tr></thead><tbody><tr>
+      <td><b>Washington Residence</b><br><span class='mut' style='font-size:10px'>28/11/2025 a 09/07/2026 · 133 dias</span></td>
+      <td class="num c-chuva">18</td>
+      <td class="num c-eq">16</td>
+      <td class="num c-total"><b style='font-size:15px'>34</b></td></tr><tr>
+      <td><b>Viena Residence</b><br><span class='mut' style='font-size:10px'>26/11/2025 a 09/07/2026 · 124 dias</span></td>
+      <td class="num c-chuva">16</td>
+      <td class="num c-eq">40</td>
+      <td class="num c-total"><b style='font-size:15px'>56</b></td></tr><tr>
+      <td><b>Sydney Residence</b><br><span class='mut' style='font-size:10px'>18/09/2025 a 09/07/2026 · 173 dias</span></td>
+      <td class="num c-chuva">22</td>
+      <td class="num c-eq">15</td>
+      <td class="num c-total"><b style='font-size:15px'>37</b></td></tr><tr>
+      <td><b>Barcelona Residence</b><br><span class='mut' style='font-size:10px'>20/04/2026 a 09/07/2026 · 40 dias</span></td>
+      <td class="num c-chuva">11</td>
+      <td class="num c-eq">0</td>
+      <td class="num c-total"><b style='font-size:15px'>11</b></td></tr><tr>
+      <td><b>Casa 10 CF</b><br><span class='mut' style='font-size:10px'>24/06/2026 a 09/07/2026 · 12 dias</span></td>
+      <td class="num c-chuva">6</td>
+      <td class="num c-eq">1</td>
+      <td class="num c-total"><b style='font-size:15px'>7</b></td></tr><tr>
+      <td><b>Casa 08 CF</b><br><span class='mut' style='font-size:10px'>20/04/2026 a 09/07/2026 · 57 dias</span></td>
+      <td class="num c-chuva">7</td>
+      <td class="num c-eq">5</td>
+      <td class="num c-total"><b style='font-size:15px'>12</b></td></tr><tr>
+      <td><b>Casa 07 CF</b><br><span class='mut' style='font-size:10px'>26/01/2026 a 09/07/2026 · 101 dias</span></td>
+      <td class="num c-chuva">6</td>
+      <td class="num c-eq">9</td>
+      <td class="num c-total"><b style='font-size:15px'>15</b></td></tr></tbody></table></div>
+<div class="nota"><span class="titulo">📖 Como ler</span>
+<ul>
+<li><b>🌧️ Chuva</b> — dias impraticáveis (manhã ou tarde).</li>
+<li><b>👷 Sem equipe</b> — dias 100% praticáveis sem nenhum trabalhador (perdidos por gestão, não clima).</li>
+<li><b>🗓️ Total perdidos</b> — chuva + sem equipe.</li>
+<li>Períodos por obra variam conforme o histórico do diário; números são absolutos.</li>
+</ul></div>
+<h2>Datas detalhadas por obra</h2>
+<div class='det'><h3>Washington Residence <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(28/11/2025 a 09/07/2026 · 133 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 18:</b><br><span class='chip cv'>12/12/2025</span><span class='chip cv'>15/12/2025</span><span class='chip cv'>16/12/2025</span><span class='chip cv'>17/12/2025</span><span class='chip cv'>18/12/2025</span><span class='chip cv'>19/12/2025</span><span class='chip cv'>06/03/2026</span><span class='chip cv'>17/03/2026</span><span class='chip cv'>12/06/2026</span><span class='chip cv'>15/06/2026</span><span class='chip cv'>16/06/2026</span><span class='chip cv'>17/06/2026</span><span class='chip cv'>19/06/2026</span><span class='chip cv'>22/06/2026</span><span class='chip cv'>23/06/2026</span><span class='chip cv'>01/07/2026</span><span class='chip cv'>02/07/2026</span><span class='chip cv'>03/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 16:</b><br><span class='chip eq'>26/01/2026</span><span class='chip eq'>16/02/2026</span><span class='chip eq'>18/02/2026</span><span class='chip eq'>26/02/2026</span><span class='chip eq'>02/03/2026</span><span class='chip eq'>05/03/2026</span><span class='chip eq'>16/03/2026</span><span class='chip eq'>18/03/2026</span><span class='chip eq'>19/03/2026</span><span class='chip eq'>31/03/2026</span><span class='chip eq'>27/04/2026</span><span class='chip eq'>18/05/2026</span><span class='chip eq'>02/06/2026</span><span class='chip eq'>03/06/2026</span><span class='chip eq'>10/06/2026</span><span class='chip eq'>11/06/2026</span></p></div><div class='det'><h3>Viena Residence <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(26/11/2025 a 09/07/2026 · 124 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 16:</b><br><span class='chip cv'>15/12/2025</span><span class='chip cv'>16/12/2025</span><span class='chip cv'>17/03/2026</span><span class='chip cv'>18/03/2026</span><span class='chip cv'>20/03/2026</span><span class='chip cv'>08/05/2026</span><span class='chip cv'>25/05/2026</span><span class='chip cv'>12/06/2026</span><span class='chip cv'>15/06/2026</span><span class='chip cv'>16/06/2026</span><span class='chip cv'>17/06/2026</span><span class='chip cv'>19/06/2026</span><span class='chip cv'>29/06/2026</span><span class='chip cv'>01/07/2026</span><span class='chip cv'>02/07/2026</span><span class='chip cv'>03/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 40:</b><br><span class='chip eq'>06/01/2026</span><span class='chip eq'>08/01/2026</span><span class='chip eq'>09/01/2026</span><span class='chip eq'>19/01/2026</span><span class='chip eq'>27/01/2026</span><span class='chip eq'>11/02/2026</span><span class='chip eq'>12/02/2026</span><span class='chip eq'>13/02/2026</span><span class='chip eq'>16/02/2026</span><span class='chip eq'>18/02/2026</span><span class='chip eq'>19/02/2026</span><span class='chip eq'>20/02/2026</span><span class='chip eq'>23/02/2026</span><span class='chip eq'>24/02/2026</span><span class='chip eq'>25/02/2026</span><span class='chip eq'>26/02/2026</span><span class='chip eq'>27/02/2026</span><span class='chip eq'>02/03/2026</span><span class='chip eq'>03/03/2026</span><span class='chip eq'>04/03/2026</span><span class='chip eq'>05/03/2026</span><span class='chip eq'>06/03/2026</span><span class='chip eq'>09/03/2026</span><span class='chip eq'>10/03/2026</span><span class='chip eq'>11/03/2026</span><span class='chip eq'>12/03/2026</span><span class='chip eq'>13/03/2026</span><span class='chip eq'>16/03/2026</span><span class='chip eq'>23/03/2026</span><span class='chip eq'>24/03/2026</span><span class='chip eq'>25/03/2026</span><span class='chip eq'>26/03/2026</span><span class='chip eq'>27/03/2026</span><span class='chip eq'>30/03/2026</span><span class='chip eq'>31/03/2026</span><span class='chip eq'>01/04/2026</span><span class='chip eq'>06/04/2026</span><span class='chip eq'>04/05/2026</span><span class='chip eq'>05/05/2026</span><span class='chip eq'>11/05/2026</span></p></div><div class='det'><h3>Sydney Residence <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(18/09/2025 a 09/07/2026 · 173 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 22:</b><br><span class='chip cv'>22/09/2025</span><span class='chip cv'>30/09/2025</span><span class='chip cv'>03/10/2025</span><span class='chip cv'>06/10/2025</span><span class='chip cv'>07/10/2025</span><span class='chip cv'>08/10/2025</span><span class='chip cv'>16/10/2025</span><span class='chip cv'>17/10/2025</span><span class='chip cv'>28/10/2025</span><span class='chip cv'>29/10/2025</span><span class='chip cv'>07/11/2025</span><span class='chip cv'>12/11/2025</span><span class='chip cv'>17/11/2025</span><span class='chip cv'>08/12/2025</span><span class='chip cv'>15/12/2025</span><span class='chip cv'>16/12/2025</span><span class='chip cv'>17/03/2026</span><span class='chip cv'>30/06/2026</span><span class='chip cv'>01/07/2026</span><span class='chip cv'>02/07/2026</span><span class='chip cv'>03/07/2026</span><span class='chip cv'>06/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 15:</b><br><span class='chip eq'>24/09/2025</span><span class='chip eq'>25/09/2025</span><span class='chip eq'>26/09/2025</span><span class='chip eq'>29/09/2025</span><span class='chip eq'>01/10/2025</span><span class='chip eq'>02/10/2025</span><span class='chip eq'>09/10/2025</span><span class='chip eq'>10/10/2025</span><span class='chip eq'>26/11/2025</span><span class='chip eq'>02/12/2025</span><span class='chip eq'>22/06/2026</span><span class='chip eq'>25/06/2026</span><span class='chip eq'>07/07/2026</span><span class='chip eq'>08/07/2026</span><span class='chip eq'>09/07/2026</span></p></div><div class='det'><h3>Barcelona Residence <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(20/04/2026 a 09/07/2026 · 40 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 11:</b><br><span class='chip cv'>11/06/2026</span><span class='chip cv'>12/06/2026</span><span class='chip cv'>15/06/2026</span><span class='chip cv'>16/06/2026</span><span class='chip cv'>17/06/2026</span><span class='chip cv'>22/06/2026</span><span class='chip cv'>29/06/2026</span><span class='chip cv'>30/06/2026</span><span class='chip cv'>01/07/2026</span><span class='chip cv'>02/07/2026</span><span class='chip cv'>03/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 0:</b><br><i>nenhum</i></p></div><div class='det'><h3>Casa 10 CF <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(24/06/2026 a 09/07/2026 · 12 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 6:</b><br><span class='chip cv'>29/06/2026</span><span class='chip cv'>30/06/2026</span><span class='chip cv'>01/07/2026</span><span class='chip cv'>02/07/2026</span><span class='chip cv'>03/07/2026</span><span class='chip cv'>06/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 1:</b><br><span class='chip eq'>26/06/2026</span></p></div><div class='det'><h3>Casa 08 CF <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(20/04/2026 a 09/07/2026 · 57 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 7:</b><br><span class='chip cv'>20/04/2026</span><span class='chip cv'>08/05/2026</span><span class='chip cv'>25/05/2026</span><span class='chip cv'>19/06/2026</span><span class='chip cv'>29/06/2026</span><span class='chip cv'>01/07/2026</span><span class='chip cv'>02/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 5:</b><br><span class='chip eq'>27/04/2026</span><span class='chip eq'>07/05/2026</span><span class='chip eq'>19/05/2026</span><span class='chip eq'>20/05/2026</span><span class='chip eq'>16/06/2026</span></p></div><div class='det'><h3>Casa 07 CF <span style='font-size:11px;color:var(--muted);font-family:var(--fm)'>(26/01/2026 a 09/07/2026 · 101 dias)</span></h3>
+      <p><b>🌧️ Impraticáveis (chuva) — 6:</b><br><span class='chip cv'>06/03/2026</span><span class='chip cv'>17/03/2026</span><span class='chip cv'>08/05/2026</span><span class='chip cv'>19/06/2026</span><span class='chip cv'>02/07/2026</span><span class='chip cv'>03/07/2026</span></p>
+      <p><b>👷 Praticáveis SEM equipe (gestão) — 9:</b><br><span class='chip eq'>20/02/2026</span><span class='chip eq'>23/02/2026</span><span class='chip eq'>24/02/2026</span><span class='chip eq'>04/05/2026</span><span class='chip eq'>24/06/2026</span><span class='chip eq'>26/06/2026</span><span class='chip eq'>01/07/2026</span><span class='chip eq'>07/07/2026</span><span class='chip eq'>08/07/2026</span></p></div>
+<footer>Fonte: API do Diário de Obra (Mais Controle, tempo real) · Premium Empreendimentos</footer>
+</main>
+</body></html>

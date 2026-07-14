@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central de Dashboards — Premium Empreendimentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;--surface:#111318;--card:#161a22;--border:#1f2430;
+  --accent:#f0a500;--btn:#e8511e;
+  --green:#3ecf8e;--red:#e05c5c;--yellow:#f0c040;--blue:#4e9af1;--purple:#a78bfa;
+  --text:#e8eaf0;--muted:#8b909a;--muted2:#5a6070;
+  --fd:'Bebas Neue',sans-serif;--fs:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+  --r:10px;--r2:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100vw;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--fs);font-size:13px;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#111318 0%,#161a22 100%);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;gap:20px;height:64px;position:sticky;top:0;z-index:100}
+.hdr-logo{font-family:var(--fd);font-size:26px;letter-spacing:2px;color:var(--accent);white-space:nowrap}
+.hdr-logo span{color:var(--text);opacity:.5;font-size:13px;font-family:var(--fs);letter-spacing:0;font-weight:300;margin-left:8px}
+.hdr-mid{flex:1;display:flex;justify-content:center}
+.search-wrap{position:relative;width:340px}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--muted);pointer-events:none}
+#searchInput{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:20px;padding:7px 14px 7px 34px;color:var(--text);font-family:var(--fs);font-size:12px;outline:none;transition:.2s}
+#searchInput:focus{border-color:rgba(240,165,0,.4);background:rgba(240,165,0,.05)}
+#searchInput::placeholder{color:var(--muted2)}
+.hdr-date{font-family:var(--fm);font-size:11px;color:var(--muted);background:rgba(240,165,0,.08);border:1px solid rgba(240,165,0,.15);border-radius:20px;padding:3px 12px;white-space:nowrap}
+
+/* MAIN */
+.main{max-width:1280px;margin:0 auto;padding:28px}
+
+/* HERO */
+.hero{display:flex;align-items:center;gap:20px;margin-bottom:32px}
+.hero-icon{width:56px;height:56px;background:linear-gradient(135deg,rgba(240,165,0,.2),rgba(232,81,30,.15));border:1px solid rgba(240,165,0,.3);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero-icon svg{width:28px;height:28px;color:var(--accent)}
+.hero h1{font-family:var(--fd);font-size:32px;letter-spacing:2px;color:var(--text);line-height:1}
+.hero p{font-size:12px;color:var(--muted);margin-top:4px}
+.hero-stats{margin-left:auto;display:flex;gap:12px;flex-shrink:0}
+.hero-stat{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 18px}
+.hero-stat-val{font-family:var(--fd);font-size:24px;color:var(--accent)}
+.hero-stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+
+/* FILTROS */
+.filters{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--fs);font-size:12px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px}
+.filter-btn:hover{border-color:var(--muted);color:var(--text)}
+.filter-btn.active{background:rgba(240,165,0,.12);border-color:rgba(240,165,0,.4);color:var(--accent)}
+.filter-count{background:rgba(255,255,255,.08);border-radius:10px;padding:1px 6px;font-size:10px;font-family:var(--fm)}
+.filter-btn.active .filter-count{background:rgba(240,165,0,.2)}
+.results-info{margin-left:auto;font-size:11px;color:var(--muted2);font-family:var(--fm)}
+
+/* SECOES */
+.section{margin-bottom:36px}
+.sec-title{font-family:var(--fd);font-size:16px;letter-spacing:1.5px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+
+/* CARD */
+.proj-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:.2s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:0}
+.proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:.2s}
+.proj-card:hover{border-color:rgba(232,81,30,.5);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.proj-card:hover::before{opacity:1;background:var(--btn)}
+.proj-card.highlight-card::before{opacity:1}
+
+.card-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.card-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+.card-info{flex:1;min-width:0}
+.card-name{font-family:var(--fd);font-size:17px;letter-spacing:.6px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+.card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tag{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:500;letter-spacing:.3px;border:1px solid transparent}
+.tag.pmo{background:rgba(78,154,241,.1);color:var(--blue);border-color:rgba(78,154,241,.25)}
+.tag.gestao{background:rgba(62,207,142,.1);color:var(--green);border-color:rgba(62,207,142,.25)}
+.tag.ferramenta{background:rgba(167,139,250,.1);color:var(--purple);border-color:rgba(167,139,250,.25)}
+.tag.auto{background:rgba(240,165,0,.1);color:var(--accent);border-color:rgba(240,165,0,.25)}
+.tag.ia{background:rgba(232,81,30,.1);color:var(--btn);border-color:rgba(232,81,30,.25)}
+
+.card-footer{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--border)}
+.card-update{font-size:10px;color:var(--muted2);font-family:var(--fm);flex:1}
+.card-update strong{color:var(--muted)}
+.card-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.card-badge.ativo{background:rgba(62,207,142,.1);color:var(--green);border:1px solid rgba(62,207,142,.25)}
+.card-badge.local{background:rgba(78,154,241,.1);color:var(--blue);border:1px solid rgba(78,154,241,.25)}
+.card-badge.online{background:rgba(240,165,0,.1);color:var(--accent);border:1px solid rgba(240,165,0,.25)}
+
+.btn-open{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:var(--r2);background:var(--btn);color:#fff;font-family:var(--fs);font-size:12px;font-weight:600;border:none;cursor:pointer;transition:.15s;white-space:nowrap;text-decoration:none}
+.btn-open:hover{background:#c94218;transform:scale(1.03)}
+.btn-open svg{width:12px;height:12px}
+
+/* VAZIO */
+.empty{text-align:center;padding:60px 20px;color:var(--muted2)}
+.empty svg{width:48px;height:48px;margin-bottom:12px;opacity:.3}
+.empty p{font-size:14px}
+
+/* ADICIONAR */
+.add-card{background:transparent;border:2px dashed var(--border);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted2);min-height:120px;cursor:default;transition:.2s}
+.add-card:hover{border-color:var(--muted);color:var(--muted)}
+.add-card svg{width:24px;height:24px}
+.add-card span{font-size:11px;text-align:center;line-height:1.4}
+
+/* FOOTER */
+.footer{text-align:center;padding:32px;color:var(--muted2);font-size:11px;font-family:var(--fm);border-top:1px solid var(--border);margin-top:20px}
+
+/* TOOLTIP */
+.tooltip-wrap{position:relative}
+.tooltip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1a1f2e;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:10px;color:var(--text);white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;z-index:50;font-family:var(--fm)}
+.tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#1a1f2e}
+.tooltip-wrap:hover .tooltip{opacity:1}
+
+@media(max-width:768px){
+  .hdr{padding:0 16px;gap:12px}
+  .hdr-logo span{display:none}
+  .search-wrap{width:180px}
+  .main{padding:16px}
+  .hero{flex-wrap:wrap}
+  .hero-stats{margin-left:0;width:100%}
+  .cards-grid{grid-template-columns:1fr}
+}
+</style>
+<script src="tema.js"></script>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="hdr">
+  <div class="hdr-logo">PREMIUM <span>Empreendimentos</span></div>
+  <div class="hdr-mid">
+    <div class="search-wrap">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar dashboard..." oninput="filtrar()">
+    </div>
+  </div>
+  <div class="hdr-date" id="hdrDate"></div>
+</header>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-icon">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Central de Dashboards</h1>
+      <p>Todos os sistemas e painéis da Premium Empreendimentos em um só lugar</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="statTotal">—</div>
+        <div class="hero-stat-lbl">Dashboards</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="statAuto">—</div>
+        <div class="hero-stat-lbl">Automáticos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFiltro('todos')" id="fTodos">
+      Todos <span class="filter-count" id="cTodos">0</span>
+    </button>
+    <button class="filter-btn" onclick="setFiltro('pmo')" id="fPmo">
+      PMO &amp; Obras <span class="filter-count" id="cPmo">0</span>
+    </button>
+    <button class="filter-btn" onclick="setFiltro('gestao')" id="fGestao">
+      Gestão <span class="filter-count" id="cGestao">0</span>
+    </button>
+    <button class="filter-btn" onclick="setFiltro('ferramenta')" id="fFerramenta">
+      Ferramentas <span class="filter-count" id="cFerramenta">0</span>
+    </button>
+    <div class="results-info" id="resultsInfo"></div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div id="conteudo"></div>
+
+  <!-- PENDÊNCIAS / A FAZER -->
+  <style>
+    .pend-wrap{display:flex;flex-direction:column;gap:9px}
+    .pend-item{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--muted2);border-radius:var(--r);padding:13px 16px;display:flex;align-items:flex-start;gap:12px;transition:.15s}
+    .pend-item:hover{border-color:rgba(232,81,30,.4)}
+    .pend-item.alta{border-left-color:var(--red)}
+    .pend-item.media{border-left-color:var(--yellow)}
+    .pend-item.baixa{border-left-color:var(--blue)}
+    .pend-item.feito{opacity:.55}
+    .pend-chk{font-size:15px;line-height:1.3;flex-shrink:0}
+    .pend-body{flex:1;min-width:0}
+    .pend-tit{font-size:13.5px;font-weight:600;color:var(--text)}
+    .pend-item.feito .pend-tit{text-decoration:line-through}
+    .pend-desc{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+    .pend-prio{font-size:9.5px;padding:2px 8px;border-radius:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex-shrink:0;border:1px solid transparent}
+    .pend-prio.alta{background:rgba(224,92,92,.12);color:var(--red);border-color:rgba(224,92,92,.3)}
+    .pend-prio.media{background:rgba(240,192,64,.12);color:var(--yellow);border-color:rgba(240,192,64,.3)}
+    .pend-prio.baixa{background:rgba(78,154,241,.12);color:var(--blue);border-color:rgba(78,154,241,.3)}
+    .pend-prio.feito{background:rgba(62,207,142,.12);color:var(--green);border-color:rgba(62,207,142,.3)}
+  </style>
+  <div class="section" id="secPendencias">
+    <div class="sec-title">
+      <span class="sec-dot" style="background:var(--yellow)"></span>
+      📌 Pendências &amp; A Fazer
+    </div>
+    <div id="pendResumo" style="font-size:11px;color:var(--muted2);font-family:var(--fm);margin:-8px 0 14px"></div>
+    <div class="pend-wrap" id="pendLista"></div>
+  </div>
+
+</main>
+
+<!-- AUTOMACOES-AUTO:START -->
+<style>
+.au-wrap{max-width:1280px;margin:0 auto;padding:8px 28px 40px}
+.au-sec-tit{font-family:var(--fd);font-size:18px;letter-spacing:1.5px;color:var(--text);margin:28px 0 4px;display:flex;align-items:center;gap:10px}
+.au-sec-tit .au-dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.au-sub{font-size:11px;color:var(--muted);margin-bottom:18px}
+.au-stats{display:flex;gap:12px;margin:14px 0 20px;flex-wrap:wrap}
+.au-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 18px;text-align:center}
+.au-stat b{font-family:var(--fd);font-size:22px;display:block;line-height:1}
+.au-stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.au-tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.au-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.au-tbl thead th{text-align:left;padding:11px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted2);border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.au-tbl td{padding:13px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.au-tbl tr:last-child td{border-bottom:none}
+.au-tbl tbody tr:hover{background:rgba(255,255,255,.02)}
+.au-nome{display:flex;gap:11px;align-items:flex-start;min-width:240px}
+.au-ico{font-size:18px;line-height:1.2}
+.au-tit{font-weight:600;color:var(--text);font-size:13px}
+.au-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45;max-width:380px}
+.au-cat{font-size:10px;padding:2px 9px;border-radius:10px;border:1px solid;white-space:nowrap;font-weight:500}
+.au-agenda{font-family:var(--fm);font-size:11px;color:var(--text);white-space:nowrap}
+.au-data{font-family:var(--fm);font-size:11px;white-space:nowrap}
+.au-data strong{color:var(--text);display:block}
+.au-data span{color:var(--muted2);font-size:10px}
+.au-st{font-size:10px;font-weight:600;padding:3px 9px;border-radius:10px;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px}
+.au-ok{background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.3)}
+.au-warn{background:rgba(224,92,92,.12);color:var(--red);border:1px solid rgba(224,92,92,.3)}
+.au-idle{background:rgba(139,144,154,.12);color:var(--muted);border:1px solid rgba(139,144,154,.3)}
+.au-run{background:rgba(78,154,241,.12);color:var(--blue);border:1px solid rgba(78,154,241,.3)}
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:6px}
+.rp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:15px;transition:.2s;display:block}
+.rp-card:hover{border-color:rgba(232,81,30,.5);transform:translateY(-2px)}
+.rp-top{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+.rp-name{font-weight:600;color:var(--text);font-size:13px;font-family:var(--fm)}
+.rp-badge{font-size:9px;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.rp-pub{background:rgba(62,207,142,.12);color:var(--green)}
+.rp-priv{background:rgba(240,192,64,.12);color:var(--yellow)}
+.rp-desc{font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:10px;min-height:16px}
+.rp-foot{font-size:10px;color:var(--muted2);font-family:var(--fm);border-top:1px solid var(--border);padding-top:9px}
+@media(max-width:768px){.au-wrap{padding:8px 14px 32px}.au-desc{max-width:none}.au-tbl-wrap{overflow-x:auto}.au-tbl{min-width:680px}}
+</style>
+<div class="au-wrap">
+  <div class="au-sec-tit"><span class="au-dot"></span>⚙️ Automações Ativas</div>
+  <div class="au-sub">Tudo que roda sozinho na máquina — agenda, última execução e status. Atualizado automaticamente em <strong>13/07/2026 às 14:54</strong>.</div>
+  <div class="au-stats">
+    <div class="au-stat"><b style="color:var(--accent)">18</b><span>Automações</span></div>
+    <div class="au-stat"><b style="color:var(--green)">7</b><span>Saudáveis</span></div>
+    <div class="au-stat"><b style="color:var(--red)">11</b><span>P/ verificar</span></div>
+    <div class="au-stat"><b style="color:var(--blue)">10</b><span>Repositórios</span></div>
+  </div>
+  <div class="au-tbl-wrap">
+    <table class="au-tbl">
+      <thead><tr><th>Automação</th><th>Tipo</th><th>Agenda</th><th>Última / Próxima</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">💾</span>
+            <div><div class="au-tit">Backup de Conversas</div>
+            <div class="au-desc">Arquiva todas as conversas do Claude Code (.jsonl → .md) no Drive, sem gastar créditos.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--green);border-color:var(--green)33;background:var(--green)14">Backup</span></td>
+          <td class="au-agenda">a cada 30 min + No login</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 13/07 15:17</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🧠</span>
+            <div><div class="au-tit">Backup da Memória IA</div>
+            <div class="au-desc">Copia a memória persistente da IA (preferências, decisões, contexto) do PC para o Drive.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--green);border-color:var(--green)33;background:var(--green)14">Backup</span></td>
+          <td class="au-agenda">Todo dia às 17:00 + No login</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 13/07 17:00</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">☁️</span>
+            <div><div class="au-tit">Auto-Backup GitHub</div>
+            <div class="au-desc">Commita e envia automaticamente as alterações do Segundo Cérebro para o GitHub.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--green);border-color:var(--green)33;background:var(--green)14">Backup</span></td>
+          <td class="au-agenda">a cada 30 min + No login</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 13/07 15:00</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">📱</span>
+            <div><div class="au-tit">Coleta de Concorrentes IG</div>
+            <div class="au-desc">Coleta os 3 melhores posts por tipo (reel/estático/carrossel) de 6 perfis concorrentes.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--btn);border-color:var(--btn)33;background:var(--btn)14">Instagram</span></td>
+          <td class="au-agenda">Toda seg às 09:00</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 20/07 09:00</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🔒</span>
+            <div><div class="au-tit">Guardião de Agendamentos</div>
+            <div class="au-desc">Verifica e protege os agendamentos do Instagram — alerta se algo sair do lugar.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--btn);border-color:var(--btn)33;background:var(--btn)14">Instagram</span></td>
+          <td class="au-agenda">Todo dia às 08:30</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 14/07 08:30</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">📁</span>
+            <div><div class="au-tit">Organizar Conteúdos</div>
+            <div class="au-desc">Organiza e move os arquivos de conteúdo do Instagram para as pastas corretas por data.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--btn);border-color:var(--btn)33;background:var(--btn)14">Instagram</span></td>
+          <td class="au-agenda">Toda seg às 12:20</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 20/07 12:20</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🖥️</span>
+            <div><div class="au-tit">Servidor Painel Instagram</div>
+            <div class="au-desc">Servidor local (porta 8765) que serve o painel de produção de conteúdo do Instagram.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--btn);border-color:var(--btn)33;background:var(--btn)14">Instagram</span></td>
+          <td class="au-agenda">No login</td>
+          <td class="au-data"><strong>13/07 14:52</strong><span>próx: Nunca</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🔑</span>
+            <div><div class="au-tit">Renovar Token Instagram</div>
+            <div class="au-desc">Renova automaticamente o token da Graph API do Instagram antes de expirar.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--btn);border-color:var(--btn)33;background:var(--btn)14">Instagram</span></td>
+          <td class="au-agenda">Todo dia às 10:00</td>
+          <td class="au-data"><strong>22/06 16:45</strong><span>próx: 22/07 10:00</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🧹</span>
+            <div><div class="au-tit">Faxina da Memória</div>
+            <div class="au-desc">Remove parágrafos duplicados e links quebrados da memória da IA — nunca apaga arquivos.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--purple);border-color:var(--purple)33;background:var(--purple)14">Manutenção</span></td>
+          <td class="au-agenda">a cada 30 min</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 13/07 15:00</span></td>
+          <td><span class="au-st au-warn">Verificar (0x800710E0)</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🧹</span>
+            <div><div class="au-tit">Limpar BOM dos .env</div>
+            <div class="au-desc">Remove o BOM (byte order mark) dos arquivos .env para evitar erros silenciosos de encoding.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--purple);border-color:var(--purple)33;background:var(--purple)14">Manutenção</span></td>
+          <td class="au-agenda">Toda seg às 08:00</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 20/07 08:00</span></td>
+          <td><span class="au-st au-warn">Verificar (0x800710E0)</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">📊</span>
+            <div><div class="au-tit">Dashboard Tráfego Pago</div>
+            <div class="au-desc">Puxa métricas da campanha Meta Ads e atualiza o dashboard de tráfego pago.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--yellow);border-color:var(--yellow)33;background:var(--yellow)14">Marketing</span></td>
+          <td class="au-agenda">Todo dia às 08:00</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 14/07 08:00</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🗂️</span>
+            <div><div class="au-tit">Estrutura Marketing</div>
+            <div class="au-desc">Regenera o mapa de arquivos da pasta Marketing para facilitar a navegação.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--yellow);border-color:var(--yellow)33;background:var(--yellow)14">Marketing</span></td>
+          <td class="au-agenda">Toda seg às 12:30</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 20/07 12:30</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🔑</span>
+            <div><div class="au-tit">Renovar Token Meta Ads</div>
+            <div class="au-desc">Renova automaticamente o token de acesso da API do Meta Ads antes de expirar.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--yellow);border-color:var(--yellow)33;background:var(--yellow)14">Marketing</span></td>
+          <td class="au-agenda">Todo dia às 10:00</td>
+          <td class="au-data"><strong>Nunca</strong><span>próx: 05/08 10:00</span></td>
+          <td><span class="au-st au-idle">Nunca rodou</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">👷</span>
+            <div><div class="au-tit">Diário de Obras (robô)</div>
+            <div class="au-desc">Robô do Mais Controle: baixa o diário de obra por e-mail e gera relatório clima × equipe × atraso.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--blue);border-color:var(--blue)33;background:var(--blue)14">Obras</span></td>
+          <td class="au-agenda">Todo dia às 12:30</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 14/07 12:30</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🏗️</span>
+            <div><div class="au-tit">PMO — Atualização Diária</div>
+            <div class="au-desc">Reexecuta o pipeline PMO em dias úteis para manter o dashboard atualizado.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--blue);border-color:var(--blue)33;background:var(--blue)14">PMO</span></td>
+          <td class="au-agenda">Todo dia às 13:00</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 14/07 13:00</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🎙️</span>
+            <div><div class="au-tit">Banco de Voz</div>
+            <div class="au-desc">Atualiza o banco de frases e vocabulário do Cristiano para o ditado e geração de copy.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--accent);border-color:var(--accent)33;background:var(--accent)14">Sistema</span></td>
+          <td class="au-agenda">—</td>
+          <td class="au-data"><strong>Nunca</strong><span>próx: 01/08 08:00</span></td>
+          <td><span class="au-st au-idle">Nunca rodou</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">🗂️</span>
+            <div><div class="au-tit">Estrutura de Pastas</div>
+            <div class="au-desc">Regenera o _ESTRUTURA-PASTAS.html com a árvore real de arquivos do projeto.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--accent);border-color:var(--accent)33;background:var(--accent)14">Sistema</span></td>
+          <td class="au-agenda">Toda seg/ter/qua/qui/sex às 12:00</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 14/07 12:00</span></td>
+          <td><span class="au-st au-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td class="au-nome">
+            <span class="au-ico">⚙️</span>
+            <div><div class="au-tit">Painel de Automações</div>
+            <div class="au-desc">Atualiza este próprio painel — varre o Task Scheduler e o GitHub todo dia às 12:30.</div></div>
+          </td>
+          <td><span class="au-cat" style="color:var(--accent);border-color:var(--accent)33;background:var(--accent)14">Sistema</span></td>
+          <td class="au-agenda">Todo dia às 12:30</td>
+          <td class="au-data"><strong>13/07 14:54</strong><span>próx: 14/07 12:30</span></td>
+          <td><span class="au-st au-run">Em execução</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="au-sec-tit" style="margin-top:34px"><span class="au-dot" style="background:var(--blue)"></span>🗂️ Repositórios GitHub</div>
+  <div class="au-sub">Todos os repositórios da conta <strong>premiumempreendimentos</strong>.</div>
+  <div class="rp-grid">
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/segundo-cerebro-ia" target="_blank">
+          <div class="rp-top"><span class="rp-name">segundo-cerebro-ia</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Segundo Cerebro IA - Premium Empreendimentos</div>
+          <div class="rp-foot">último push: 13/07 14:54</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/sistema-cbc" target="_blank">
+          <div class="rp-top"><span class="rp-name">sistema-cbc</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Sistema CBC — acesso só-leitura ao ERP Mais Controle (Orçado × Realizado × Identificado).</div>
+          <div class="rp-foot">último push: 13/07 14:04</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/dashboard-instagram" target="_blank">
+          <div class="rp-top"><span class="rp-name">dashboard-instagram</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Publicacao agendada de Instagram - Premium Empreendimentos</div>
+          <div class="rp-foot">último push: 13/07 09:01</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/instagram-arte" target="_blank">
+          <div class="rp-top"><span class="rp-name">instagram-arte</span><span class="rp-badge rp-pub">público</span></div>
+          <div class="rp-desc">Hospedagem publica das artes dos posts do Instagram da Premium (so imagens; usado pelo robo dashboard-instagram).</div>
+          <div class="rp-foot">último push: 13/07 09:00</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/central" target="_blank">
+          <div class="rp-top"><span class="rp-name">central</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Hub central: Dashboard PMO, Curvas ABC, Validador, Guardiões, Diário de Obras e Painel de Instagram (GitHub Pages).</div>
+          <div class="rp-foot">último push: 10/07 13:00</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/casas-disponiveis-api" target="_blank">
+          <div class="rp-top"><span class="rp-name">casas-disponiveis-api</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Backend + painel administrativo (Area da Premium) da vitrine casas-disponiveis</div>
+          <div class="rp-foot">último push: 09/07 08:45</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/casas-disponiveis" target="_blank">
+          <div class="rp-top"><span class="rp-name">casas-disponiveis</span><span class="rp-badge rp-pub">público</span></div>
+          <div class="rp-desc">Vitrine publica das casas disponiveis - Premium Empreendimentos</div>
+          <div class="rp-foot">último push: 08/07 15:51</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/memoria-agentes-skills" target="_blank">
+          <div class="rp-top"><span class="rp-name">memoria-agentes-skills</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">—</div>
+          <div class="rp-foot">último push: 23/06 19:04</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/central-projetos-premium" target="_blank">
+          <div class="rp-top"><span class="rp-name">central-projetos-premium</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Central de Projetos Premium Empreendimentos - FastAPI + SQLite</div>
+          <div class="rp-foot">último push: 23/06 18:48</div>
+        </a>
+        <a class="rp-card" href="https://github.com/premiumempreendimentos/painel-instagram" target="_blank">
+          <div class="rp-top"><span class="rp-name">painel-instagram</span><span class="rp-badge rp-priv">privado</span></div>
+          <div class="rp-desc">Maquina de Producao de Conteudo - Painel de Instagram da Premium Empreendimentos</div>
+          <div class="rp-foot">último push: 22/06 11:55</div>
+        </a>
+  </div>
+</div>
+<!-- AUTOMACOES-AUTO:END -->
+
+<footer class="footer">
+  Premium Empreendimentos · Segundo Cérebro IA · <span id="footerYear"></span>
+</footer>
+
+<!-- ══════════ MODAIS (excluir c/ confirmação + adicionar) ══════════ -->
+<style>
+  .del-btn{background:none;border:none;cursor:pointer;font-size:13px;opacity:.35;transition:.15s;padding:2px;line-height:1}
+  .del-btn:hover{opacity:1;transform:scale(1.18)}
+  .edit-btn{background:none;border:none;cursor:pointer;font-size:13px;opacity:.35;transition:.15s;padding:2px;line-height:1}
+  .edit-btn:hover{opacity:1;transform:scale(1.18)}
+  .proj-card .card-actions{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:2px}
+  .pend-item .del-btn{flex-shrink:0;align-self:center}
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+  .ov.show{display:flex}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .15s ease}
+  @keyframes pop{from{transform:scale(.95);opacity:.4}to{transform:scale(1);opacity:1}}
+  .modal-ic{font-size:32px;text-align:center;margin-bottom:6px}
+  .modal h3{font-family:var(--fd);font-size:20px;letter-spacing:1px;margin-bottom:8px;text-align:center}
+  .modal .msg{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.55;text-align:center}
+  .modal-acts{display:flex;gap:10px;justify-content:center}
+  .m-btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);font-family:var(--fs)}
+  .m-cancel:hover{border-color:var(--muted)}
+  .m-del{background:var(--red);border-color:var(--red);color:#fff}
+  .m-del:hover{filter:brightness(1.1)}
+  .m-save{background:var(--btn);border-color:var(--btn);color:#fff}
+  .m-save:hover{filter:brightness(1.08)}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+  .fld input,.fld select,.fld textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:var(--fs);font-size:13px;outline:none}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:rgba(240,165,0,.4)}
+  .fld textarea{resize:vertical;min-height:54px}
+</style>
+<div class="ov" id="ovConfirm">
+  <div class="modal">
+    <div class="modal-ic">🗑️</div>
+    <h3 id="cfTitulo">Confirmar exclusão</h3>
+    <div class="msg" id="cfMsg"></div>
+    <div class="modal-acts">
+      <button class="m-btn m-cancel" onclick="fecharConfirm()">Cancelar</button>
+      <button class="m-btn m-del" id="cfOk">Sim, excluir</button>
+    </div>
+  </div>
+</div>
+<div class="ov" id="ovForm">
+  <div class="modal">
+    <h3 id="fmTitulo">Adicionar</h3>
+    <div id="fmBody"></div>
+    <div class="modal-acts">
+      <button class="m-btn m-cancel" onclick="fecharForm()">Cancelar</button>
+      <button class="m-btn m-save" id="fmOk">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONFIGURAÇÃO DOS PROJETOS
+// Para adicionar um novo dashboard, adicione um objeto
+// nesta lista seguindo o mesmo padrão.
+// ══════════════════════════════════════════════════
+const PROJETOS = [
+
+  // ─── PMO & OBRAS ────────────────────────────────
+  {
+    id: 'pmo-principal',
+    nome: 'Dashboard PMO',
+    desc: 'Monitoramento semanal de obras com EVM, Curva S, SPI e alertas de prazo por empreendimento.',
+    icon: '📊',
+    iconBg: 'rgba(78,154,241,.15)',
+    categoria: 'pmo',
+    tags: ['PMO', 'Semanal', 'Automático'],
+    status: 'online',
+    statusLabel: 'Online',
+    atualizado: 'Toda segunda-feira',
+    url: 'https://central-projetos-premium-production.up.railway.app',
+    urlLabel: 'Link Railway',
+    urlLocal: 'file:///C:/SegundoCerebroPremiumCristiano/Obras%20-%20PMO%20-%20Di%C3%A1rio%20Obras/PMO/pmo-dashboard/index.html',
+    urlLocalLabel: 'Link Local',
+    highlight: true,
+  },
+  {
+    id: 'diario-obras',
+    nome: 'Diário de Obras',
+    desc: 'Clima × Equipe × Atraso: dias de chuva (impraticável), dias praticáveis sem mão de obra e % do atraso explicado pelo clima, por obra.',
+    icon: '🌧️',
+    iconBg: 'rgba(78,154,241,.15)',
+    categoria: 'pmo',
+    tags: ['PMO', 'Obras', 'Automático'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Diário de Obra + PMO',
+    url: 'https://central-projetos-premium-production.up.railway.app/diario-obras.html',
+    highlight: true,
+  },
+  // ─── GESTÃO ─────────────────────────────────────
+  {
+    id: 'trafego-pago',
+    nome: 'Tráfego Pago',
+    desc: 'Campanhas Meta Ads da Premium — Turbinar (Instagram) e Gerenciador de Anúncios. Gasto, saldo, período e link direto para cada post impulsionado.',
+    icon: '📊',
+    iconBg: 'rgba(232,81,30,.15)',
+    categoria: 'gestao',
+    tags: ['Marketing', 'Meta Ads', 'Instagram'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: '25/06/2026',
+    url: 'Marketing/TrafegoPago/relatorio_trafego_pago.html',
+    highlight: true,
+  },
+  {
+    id: 'painel-instagram',
+    nome: 'Painel de Instagram',
+    desc: 'Máquina de Produção de Conteúdo — calendário e planejamento de posts do Instagram da Premium.',
+    icon: '📸',
+    iconBg: 'rgba(232,81,30,.15)',
+    categoria: 'gestao',
+    tags: ['Conteúdo', 'Instagram'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Calendário jun/2026 → dez/2027',
+    url: 'http://localhost:8765/',
+    highlight: true,
+  },
+
+  // ─── PMO & OBRAS (dashboards locais adicionais) ─────────
+  {
+    id: 'curva-abc',
+    nome: 'Curva ABC — Insumos',
+    desc: 'Pareto dos insumos por peso de custo (classes A / B / C).',
+    icon: '📈',
+    iconBg: 'rgba(78,154,241,.15)',
+    categoria: 'pmo',
+    tags: ['PMO', 'Custos'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Curva de Pareto',
+    url: 'https://central-projetos-premium-production.up.railway.app/curva-abc.html',
+    highlight: true,
+  },
+  {
+    id: 'curva-abc-tempo',
+    nome: 'Curva ABC — Tempo',
+    desc: 'Etapas priorizadas por risco de prazo (peso × risco).',
+    icon: '⏱️',
+    iconBg: 'rgba(78,154,241,.15)',
+    categoria: 'pmo',
+    tags: ['PMO', 'Prazo'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Risco de prazo',
+    url: 'https://central-projetos-premium-production.up.railway.app/curva-abc-tempo.html',
+    highlight: true,
+  },
+
+  // ─── FERRAMENTAS (validação, locais) ────────────────────
+  {
+    id: 'validador',
+    nome: 'Validador PMO',
+    desc: 'Checa a qualidade dos dados do dashboard de obra.',
+    icon: '✅',
+    iconBg: 'rgba(167,139,250,.15)',
+    categoria: 'ferramenta',
+    tags: ['Validação'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Qualidade de dados',
+    url: 'https://central-projetos-premium-production.up.railway.app/validador.html',
+    highlight: true,
+  },
+  {
+    id: 'guardiao-abc-tempo',
+    nome: 'Guardião ABC Tempo',
+    desc: 'Valida de forma independente a curva ABC do tempo.',
+    icon: '🛡️',
+    iconBg: 'rgba(167,139,250,.15)',
+    categoria: 'ferramenta',
+    tags: ['Validação'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Verificação',
+    url: 'https://central-projetos-premium-production.up.railway.app/guardiao-abc-tempo.html',
+    highlight: true,
+  },
+  {
+    id: 'guardiao-semanal',
+    nome: 'Guardião Semanal',
+    desc: 'Relatório de verificação semanal do PMO.',
+    icon: '🛡️',
+    iconBg: 'rgba(167,139,250,.15)',
+    categoria: 'ferramenta',
+    tags: ['Validação'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Semanal',
+    url: 'https://central-projetos-premium-production.up.railway.app/guardiao_report.html',
+    highlight: true,
+  },
+  {
+    id: 'estrutura-pastas',
+    nome: 'Estrutura de Pastas',
+    desc: 'Mapa completo das pastas do Segundo Cérebro, organizado por tema (navegável).',
+    icon: '📁',
+    iconBg: 'rgba(167,139,250,.15)',
+    categoria: 'ferramenta',
+    tags: ['Organização', 'Referência'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: 'Por tema',
+    url: '_ESTRUTURA-PASTAS.html',
+    highlight: true,
+  },
+  {
+    id: 'mapa-automacoes',
+    nome: 'Mapa de Automações',
+    desc: 'Todos os scripts e robôs do projeto: o que fazem, se gastam crédito Claude e se são agendados.',
+    icon: '🤖',
+    iconBg: 'rgba(167,139,250,.15)',
+    categoria: 'ferramenta',
+    tags: ['Automação', 'Referência'],
+    status: 'local',
+    statusLabel: 'Local',
+    atualizado: '26/06/2026',
+    url: '_base/sistema/dashboard-automacoes.html',
+    highlight: true,
+  },
+
+];
+
+// ══════════════════════════════════════════════════
+
+let filtroAtivo = 'todos';
+let buscaAtiva = '';
+
+function setFiltro(f) {
+  filtroAtivo = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  const mapa = {todos:'fTodos',pmo:'fPmo',gestao:'fGestao',ferramenta:'fFerramenta'};
+  document.getElementById(mapa[f])?.classList.add('active');
+  renderizar();
+}
+
+function filtrar() {
+  buscaAtiva = document.getElementById('searchInput').value.toLowerCase().trim();
+  renderizar();
+}
+
+function projetosFiltrados() {
+  return projTodos().filter(p => {
+    const cat = filtroAtivo === 'todos' || p.categoria === filtroAtivo;
+    if (!cat) return false;
+    if (!buscaAtiva) return true;
+    return (p.nome + p.desc + p.tags.join(' ')).toLowerCase().includes(buscaAtiva);
+  });
+}
+
+function renderizarCard(p) {
+  const url = p.url || (p.urlLocal ? p.urlLocal : '#');
+  const isExternal = p.url && p.url.startsWith('http');
+  const localUrl = p.urlLocal || '';
+
+  let btnExtra = '';
+  if (localUrl && p.url) {
+    const localLabel = p.urlLocalLabel || 'Local';
+    btnExtra = `
+      <div class="tooltip-wrap" style="margin-left:6px">
+        <a href="${localUrl}" class="btn-open" style="background:rgba(255,255,255,.08);color:var(--muted);font-weight:400">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          ${localLabel}
+        </a>
+        <div class="tooltip">Abrir arquivo local</div>
+      </div>`;
+  }
+
+  const highlight = p.highlight ? 'highlight-card' : '';
+
+  const tagsHtml = p.tags.map(t => {
+    const cls = t === 'Automático' ? 'auto' : t === 'IA' ? 'ia'
+      : p.categoria === 'pmo' ? 'pmo'
+      : p.categoria === 'gestao' ? 'gestao' : 'ferramenta';
+    return `<span class="tag ${cls}">${t}</span>`;
+  }).join('');
+
+  const statusCls = p.status === 'online' ? 'online' : p.status === 'local' ? 'local' : 'ativo';
+
+  const noteHtml = p.note ? `<div style="font-size:10px;color:var(--yellow);background:rgba(240,192,64,.06);border:1px solid rgba(240,192,64,.15);border-radius:6px;padding:5px 10px;margin-bottom:10px">⚠ ${p.note}</div>` : '';
+
+  return `
+<div class="proj-card ${highlight}" id="card-${p.id}">
+  <div class="card-actions">
+    <button class="edit-btn" title="Editar" onclick="projEdit('${p.id}')">✏️</button>
+    <button class="del-btn" title="Excluir do hub" onclick="projDelete('${p.id}')">🗑️</button>
+  </div>
+  <div class="card-top">
+    <div class="card-icon" style="background:${p.iconBg};font-size:22px;line-height:1">${p.icon}</div>
+    <div class="card-info">
+      <div class="card-name">${p.nome}</div>
+      <div class="card-desc">${p.desc}</div>
+    </div>
+  </div>
+  ${noteHtml}
+  <div class="card-tags">${tagsHtml}</div>
+  <div class="card-footer">
+    <div class="card-update"><strong>Atualizado:</strong> ${p.atualizado}</div>
+    <span class="card-badge ${statusCls}">${p.statusLabel}</span>
+    <div style="display:flex;align-items:center;gap:0">
+      <a href="${url}" ${isExternal ? 'target="_blank"' : ''} class="btn-open">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        ${p.urlLabel || 'Abrir'}
+      </a>
+      ${btnExtra}
+    </div>
+  </div>
+</div>`;
+}
+
+function renderizar() {
+  const todos = projTodos();
+  const filtrados = projetosFiltrados();
+
+  const cnt = {todos:0, pmo:0, gestao:0, ferramenta:0};
+  const busca = buscaAtiva;
+  projTodos().filter(p => {
+    if (!busca) return true;
+    return (p.nome + p.desc + p.tags.join(' ')).toLowerCase().includes(busca);
+  }).forEach(p => {
+    cnt.todos++;
+    if (p.categoria === 'pmo') cnt.pmo++;
+    else if (p.categoria === 'gestao') cnt.gestao++;
+    else if (p.categoria === 'ferramenta') cnt.ferramenta++;
+  });
+  document.getElementById('cTodos').textContent = cnt.todos;
+  document.getElementById('cPmo').textContent = cnt.pmo;
+  document.getElementById('cGestao').textContent = cnt.gestao;
+  document.getElementById('cFerramenta').textContent = cnt.ferramenta;
+
+  document.getElementById('resultsInfo').textContent =
+    filtrados.length !== todos.length ? `${filtrados.length} de ${todos.length} dashboards` : '';
+
+  if (filtrados.length === 0) {
+    document.getElementById('conteudo').innerHTML = `
+      <div class="empty">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <p>Nenhum dashboard encontrado para "<strong>${buscaAtiva}</strong>"</p>
+      </div>`;
+    return;
+  }
+
+  const categorias = [
+    { key: 'pmo',        label: 'PMO & Obras',  dotColor: 'var(--blue)' },
+    { key: 'gestao',     label: 'Gestão',        dotColor: 'var(--green)' },
+    { key: 'ferramenta', label: 'Ferramentas',   dotColor: 'var(--purple)' },
+  ];
+
+  let html = '';
+  const mostrarSecoes = filtroAtivo === 'todos';
+
+  if (mostrarSecoes) {
+    categorias.forEach(cat => {
+      const lista = filtrados.filter(p => p.categoria === cat.key);
+      if (!lista.length) return;
+      html += `
+<div class="section">
+  <div class="sec-title">
+    <span class="sec-dot" style="background:${cat.dotColor}"></span>
+    ${cat.label}
+  </div>
+  <div class="cards-grid">
+    ${lista.map(renderizarCard).join('')}
+    <div class="add-card" onclick="projAdd()" style="cursor:pointer">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Adicionar dashboard</span>
+    </div>
+  </div>
+</div>`;
+    });
+  } else {
+    html = `<div class="cards-grid">${filtrados.map(renderizarCard).join('')}</div>`;
+  }
+
+  document.getElementById('conteudo').innerHTML = html;
+}
+
+function atualizarStats() {
+  document.getElementById('statTotal').textContent = projTodos().length;
+  const auto = projTodos().filter(p => p.tags.includes('Automático')).length;
+  document.getElementById('statAuto').textContent = auto;
+}
+
+function atualizarData() {
+  const hoje = new Date();
+  const opts = { weekday:'short', day:'2-digit', month:'short', year:'numeric' };
+  document.getElementById('hdrDate').textContent = hoje.toLocaleDateString('pt-BR', opts).toUpperCase();
+  document.getElementById('footerYear').textContent = hoje.getFullYear();
+}
+
+// ══════════════════════════════════════════════════
+// PENDÊNCIAS / A FAZER — lista viva (excluir/adicionar persiste no navegador).
+// ══════════════════════════════════════════════════
+const PENDENCIAS = [
+  { id:'p-acesso-externo', prio:'alta',  feito:false, tit:'Acesso aos dashboards de fora (celular / equipe)',
+    desc:'Os links públicos estão 404 (central privado). Decidir: voltar o central a público, GitHub Pro (~US$4/mês) ou outro host público.' },
+  { id:'p-railway', prio:'media', feito:false, tit:'Verificar a Central de Projetos no Railway',
+    desc:'A URL do Railway não respondeu no último teste — pode estar dormindo (plano free) ou fora do ar.' },
+  { id:'p-limpar-dash', prio:'baixa', feito:false, tit:'Limpar dashboards antigos acumulados',
+    desc:'Versões datadas (dashboard_pmo_01-05… a 18-06) e relatórios _*.html na raiz — arquivar/limpar pra reduzir bagunça.' },
+  { id:'p-reverter-links', prio:'baixa', feito:false, tit:'Reverter links locais se o central voltar a ser público',
+    desc:'Os cards do hub apontam para arquivos locais. Se publicar o central de novo, repontar para os endereços online.' },
+];
+
+// ── persistência local ──
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)) || []; }catch(e){ return []; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+// ── modal de confirmação (dupla verificação p/ excluir) ──
+let _confirmCb = null;
+function pedirConfirmacao(titulo, msg, onOk){
+  document.getElementById('cfTitulo').textContent = titulo;
+  document.getElementById('cfMsg').innerHTML = msg;
+  _confirmCb = onOk;
+  document.getElementById('ovConfirm').classList.add('show');
+}
+function fecharConfirm(){ document.getElementById('ovConfirm').classList.remove('show'); _confirmCb = null; }
+
+// ── modal de formulário (adicionar) ──
+let _formCb = null;
+function abrirForm(titulo, campos, onSave){
+  document.getElementById('fmTitulo').textContent = titulo;
+  document.getElementById('fmBody').innerHTML = campos;
+  _formCb = onSave;
+  document.getElementById('ovForm').classList.add('show');
+}
+function fecharForm(){ document.getElementById('ovForm').classList.remove('show'); _formCb = null; }
+
+document.getElementById('cfOk').onclick = function(){ const cb=_confirmCb; fecharConfirm(); if(cb) cb(); };
+document.getElementById('fmOk').onclick = function(){ if(_formCb && _formCb()===false) return; fecharForm(); };
+
+// ════ DASHBOARDS: lista efetiva (base + adicionados − excluídos + editados) ════
+function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function projTodos(){
+  const hidden = lsGet('proj_hidden');
+  const overrides = JSON.parse(localStorage.getItem('proj_overrides') || '{}');
+  return [...PROJETOS, ...lsGet('proj_extra')]
+    .filter(p => !hidden.includes(p.id))
+    .map(p => overrides[p.id] ? {...p, ...overrides[p.id]} : p);
+}
+function projDelete(id){
+  const p = projTodos().find(x=>x.id===id); if(!p) return;
+  pedirConfirmacao('Excluir dashboard?',
+    `Tem certeza que quer remover <b>"${p.nome}"</b> do hub?<br>Você pode adicionar de novo depois.`, function(){
+      const extras = lsGet('proj_extra');
+      if (extras.find(x=>x.id===id)) lsSet('proj_extra', extras.filter(x=>x.id!==id));
+      else { const h=lsGet('proj_hidden'); if(!h.includes(id)){ h.push(id); lsSet('proj_hidden', h); } }
+      atualizarStats(); renderizar();
+    });
+}
+function projAdd(){
+  abrirForm('Adicionar dashboard', `
+    <div class="fld"><label>Nome</label><input id="fd-nome" placeholder="Nome do dashboard"></div>
+    <div class="fld"><label>Descrição</label><textarea id="fd-desc" placeholder="Para que serve"></textarea></div>
+    <div class="fld"><label>Link ou arquivo</label><input id="fd-url" placeholder="ex.: Obras/PMO/pmo-dashboard/index.html"></div>
+    <div class="fld"><label>Categoria</label><select id="fd-cat"><option value="pmo">PMO & Obras</option><option value="gestao">Gestão</option><option value="ferramenta">Ferramentas</option></select></div>
+  `, function(){
+    const nome = document.getElementById('fd-nome').value.trim();
+    const url = document.getElementById('fd-url').value.trim();
+    if(!nome || !url){ alert('Preencha o nome e o link.'); return false; }
+    const extras = lsGet('proj_extra');
+    extras.push({ id:'d-'+Date.now(), nome, desc:(document.getElementById('fd-desc').value.trim()||'—'),
+      icon:'📄', iconBg:'rgba(167,139,250,.15)', categoria:document.getElementById('fd-cat').value,
+      tags:['Personalizado'], status:'local', statusLabel:'Local', atualizado:'Adicionado por você', url, highlight:false });
+    lsSet('proj_extra', extras);
+    atualizarStats(); renderizar();
+  });
+}
+function projEdit(id){
+  const p = projTodos().find(x=>x.id===id); if(!p) return;
+  abrirForm('Editar dashboard', `
+    <div class="fld"><label>Nome</label><input id="fd-nome" value="${escapeHtml(p.nome)}"></div>
+    <div class="fld"><label>Descrição</label><textarea id="fd-desc">${escapeHtml(p.desc)}</textarea></div>
+    <div class="fld"><label>Link ou arquivo</label><input id="fd-url" value="${escapeHtml(p.url||'')}"></div>
+    <div class="fld"><label>Categoria</label><select id="fd-cat">
+      <option value="pmo" ${p.categoria==='pmo'?'selected':''}>PMO & Obras</option>
+      <option value="gestao" ${p.categoria==='gestao'?'selected':''}>Gestão</option>
+      <option value="ferramenta" ${p.categoria==='ferramenta'?'selected':''}>Ferramentas</option>
+    </select></div>
+  `, function(){
+    const nome = document.getElementById('fd-nome').value.trim();
+    const url = document.getElementById('fd-url').value.trim();
+    if(!nome || !url){ alert('Preencha o nome e o link.'); return false; }
+    const desc = document.getElementById('fd-desc').value.trim() || '—';
+    const categoria = document.getElementById('fd-cat').value;
+    const extras = lsGet('proj_extra');
+    const idxExtra = extras.findIndex(x=>x.id===id);
+    if (idxExtra > -1) {
+      extras[idxExtra] = {...extras[idxExtra], nome, desc, url, categoria};
+      lsSet('proj_extra', extras);
+    } else {
+      const overrides = JSON.parse(localStorage.getItem('proj_overrides') || '{}');
+      overrides[id] = { nome, desc, url, categoria };
+      localStorage.setItem('proj_overrides', JSON.stringify(overrides));
+    }
+    atualizarStats(); renderizar();
+  });
+}
+
+// ════ PENDÊNCIAS: lista efetiva + render + add/del ════
+function pendTodas(){
+  const hidden = lsGet('pend_hidden');
+  return [...PENDENCIAS, ...lsGet('pend_extra')].filter(p => !hidden.includes(p.id));
+}
+function renderPendencias(){
+  const lista = document.getElementById('pendLista');
+  const resumo = document.getElementById('pendResumo');
+  if(!lista) return;
+  const itens = pendTodas();
+  const abertas = itens.filter(p=>!p.feito).length;
+  resumo.innerHTML = `${abertas} pendente(s) — atualizado conforme deixamos itens pra trás &nbsp;·&nbsp; ` +
+    `<a href="#" onclick="pendAdd();return false" style="color:var(--accent);text-decoration:none">+ adicionar</a>`;
+  const ordem = {alta:0, media:1, baixa:2};
+  const ordenada = [...itens].sort((a,b)=> (a.feito - b.feito) || (ordem[a.prio]-ordem[b.prio]));
+  lista.innerHTML = ordenada.map(p=>{
+    const cls = p.feito ? 'feito' : p.prio;
+    const txt = p.feito ? 'concluído' : p.prio;
+    return `<div class="pend-item ${cls}">
+      <span class="pend-chk">${p.feito?'✅':'⬜'}</span>
+      <div class="pend-body">
+        <div class="pend-tit">${p.tit}</div>
+        <div class="pend-desc">${p.desc}</div>
+      </div>
+      <span class="pend-prio ${cls}">${txt}</span>
+      <button class="del-btn" title="Excluir pendência" onclick="pendDelete('${p.id}')">🗑️</button>
+    </div>`;
+  }).join('');
+}
+function pendDelete(id){
+  const p = pendTodas().find(x=>x.id===id); if(!p) return;
+  pedirConfirmacao('Excluir pendência?',
+    `Tem certeza que quer excluir <b>"${p.tit}"</b>?<br>O item sai da lista.`, function(){
+      const extras = lsGet('pend_extra');
+      if (extras.find(x=>x.id===id)) lsSet('pend_extra', extras.filter(x=>x.id!==id));
+      else { const h=lsGet('pend_hidden'); if(!h.includes(id)){ h.push(id); lsSet('pend_hidden', h); } }
+      renderPendencias();
+    });
+}
+function pendAdd(){
+  abrirForm('Adicionar pendência', `
+    <div class="fld"><label>Título</label><input id="fp-tit" placeholder="O que ficou pendente?"></div>
+    <div class="fld"><label>Descrição</label><textarea id="fp-desc" placeholder="Detalhe (opcional)"></textarea></div>
+    <div class="fld"><label>Prioridade</label><select id="fp-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+  `, function(){
+    const tit = document.getElementById('fp-tit').value.trim();
+    if(!tit){ alert('Dê um título à pendência.'); return false; }
+    const extras = lsGet('pend_extra');
+    extras.push({ id:'p-'+Date.now(), prio:document.getElementById('fp-prio').value, feito:false,
+      tit, desc:(document.getElementById('fp-desc').value.trim()||'—') });
+    lsSet('pend_extra', extras);
+    renderPendencias();
+  });
+}
+
+// INIT
+atualizarData();
+atualizarStats();
+renderizar();
+renderPendencias();
+</script>
+</body>
+</html>
