@@ -3,49 +3,49 @@
     "chuva": 18,
     "sem_equipe": 16,
     "total": 34,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "ultima_data": "13/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   },
   "Viena Residence": {
-    "chuva": 16,
-    "sem_equipe": 40,
-    "total": 56,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "chuva": 17,
+    "sem_equipe": 41,
+    "total": 58,
+    "ultima_data": "13/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   },
   "Sydney Residence": {
-    "chuva": 22,
-    "sem_equipe": 15,
-    "total": 37,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "chuva": 23,
+    "sem_equipe": 16,
+    "total": 39,
+    "ultima_data": "13/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   },
   "Barcelona Residence": {
-    "chuva": 11,
+    "chuva": 13,
     "sem_equipe": 0,
-    "total": 11,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "total": 13,
+    "ultima_data": "13/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   },
   "Casa 10 CF": {
-    "chuva": 6,
+    "chuva": 7,
     "sem_equipe": 1,
-    "total": 7,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "total": 8,
+    "ultima_data": "13/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   },
   "Casa 08 CF": {
     "chuva": 7,
     "sem_equipe": 5,
     "total": 12,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "ultima_data": "13/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   },
   "Casa 07 CF": {
     "chuva": 6,
     "sem_equipe": 9,
     "total": 15,
-    "ultima_data": "09/07/2026",
-    "atualizado_em": "10/07/2026 12:32"
+    "ultima_data": "10/07/2026",
+    "atualizado_em": "16/07/2026 15:15"
   }
 }
